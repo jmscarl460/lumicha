@@ -13,8 +13,9 @@
     <div class="container clearfix">
       <a href="dashboard.html" class="admin-brand">Lumicha Admin</a>
       <div class="admin-links">
-        <a href="../hours.html">Preview Hours</a>
-        <a href="../menu.html">Preview Menu</a>
+        <a href="../hours.html">Hours</a>
+        <a href="../menu.html">Menu</a>
+        <a href="../order.html">Cart</a>
         <button type="button" onclick="adminLogout();">Log Out</button>
       </div>
     </div>
@@ -23,42 +24,25 @@
   <header class="admin-header">
     <div class="container">
       <h1>Admin Dashboard</h1>
-      <p>Manage weekly hours, date overrides, and menu items</p>
+      <p>Manage incoming orders, menu items, payment accounts, and store hours</p>
     </div>
   </header>
 
   <main class="container">
     <div id="adminStatus" class="status-msg" style="margin-bottom:16px;"></div>
 
+    <!-- Orders Manager -->
     <div class="card">
-      <h2>Weekly Hours Override</h2>
-      <form onsubmit="return saveAdminHours(event);">
-        <div id="adminDaysContainer"></div>
-        <div style="margin-top:16px;">
-          <button type="submit" class="btn btn-primary">Save Weekly Hours</button>
-        </div>
-      </form>
+      <div class="clearfix">
+        <h2 style="float:left;margin:0;">Orders</h2>
+        <button type="button" class="btn btn-outline" style="float:right;padding:4px 12px;font-size:12px;" onclick="loadAdminOrders();">Refresh</button>
+      </div>
+      <div id="adminOrdersList" style="margin-top:12px;"></div>
     </div>
 
+    <!-- Menu Editor -->
     <div class="card">
-      <h2>Date-Specific Holiday Override</h2>
-      <form id="ovForm" onsubmit="return addDateOverride(event);">
-        <div class="clearfix">
-          <div class="admin-grid-cell"><input type="text" id="ovDate" class="form-input" placeholder="YYYY-MM-DD" required /></div>
-          <div class="admin-grid-cell"><input type="text" id="ovOpen" class="form-input" placeholder="Open (12:30 PM)" /></div>
-          <div class="admin-grid-cell"><input type="text" id="ovClose" class="form-input" placeholder="Close (8:30 PM)" /></div>
-          <div class="admin-grid-cell"><label style="font-size:13px;"><input type="checkbox" id="ovClosed" /> Closed</label></div>
-        </div>
-        <div class="form-group" style="margin-top:8px;">
-          <input type="text" id="ovNote" class="form-input" placeholder="Note (e.g. Eid'l Fitr special hours)" />
-        </div>
-        <button type="submit" class="btn btn-primary">Add Date Override</button>
-      </form>
-      <div id="dateOverridesList" style="margin-top:14px;"></div>
-    </div>
-
-    <div class="card">
-      <h2>Menu Editor &amp; Sold Out Toggle</h2>
+      <h2>Menu Editor (Edit, Sold Out &amp; Delete)</h2>
       <div id="adminMenuList" style="margin-bottom:18px;"></div>
       <h2 style="font-size:16px;">Add New Drink</h2>
       <form id="menuForm" onsubmit="return addMenuItem(event);">
@@ -81,6 +65,57 @@
         </div>
         <button type="submit" class="btn btn-primary">Add Drink</button>
       </form>
+    </div>
+
+    <!-- Payment Details -->
+    <div class="card">
+      <h2>Payment Account Settings (GCash / Maya / Card / COD)</h2>
+      <form onsubmit="return savePayments(event);">
+        <div class="clearfix">
+          <div class="admin-grid-cell-wide"><input type="text" id="pGcashName" class="form-input" placeholder="GCash Account Name" /></div>
+          <div class="admin-grid-cell-wide"><input type="text" id="pGcashNum" class="form-input" placeholder="GCash Number" /></div>
+        </div>
+        <div class="clearfix" style="margin-top:8px;">
+          <div class="admin-grid-cell-wide"><input type="text" id="pMayaName" class="form-input" placeholder="Maya Account Name" /></div>
+          <div class="admin-grid-cell-wide"><input type="text" id="pMayaNum" class="form-input" placeholder="Maya Number" /></div>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <input type="text" id="pCardNote" class="form-input" placeholder="Card payment instruction" />
+        </div>
+        <div class="form-group">
+          <input type="text" id="pCodNote" class="form-input" placeholder="COD instruction" />
+        </div>
+        <button type="submit" class="btn btn-primary">Save Payment Settings</button>
+      </form>
+    </div>
+
+    <!-- Weekly Hours -->
+    <div class="card">
+      <h2>Weekly Hours Override</h2>
+      <form onsubmit="return saveAdminHours(event);">
+        <div id="adminDaysContainer"></div>
+        <div style="margin-top:16px;">
+          <button type="submit" class="btn btn-primary">Save Weekly Hours</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Date Overrides -->
+    <div class="card">
+      <h2>Date-Specific Holiday Override</h2>
+      <form id="ovForm" onsubmit="return addDateOverride(event);">
+        <div class="clearfix">
+          <div class="admin-grid-cell"><input type="text" id="ovDate" class="form-input" placeholder="YYYY-MM-DD" required /></div>
+          <div class="admin-grid-cell"><input type="text" id="ovOpen" class="form-input" placeholder="Open (12:30 PM)" /></div>
+          <div class="admin-grid-cell"><input type="text" id="ovClose" class="form-input" placeholder="Close (8:30 PM)" /></div>
+          <div class="admin-grid-cell"><label style="font-size:13px;"><input type="checkbox" id="ovClosed" /> Closed</label></div>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <input type="text" id="ovNote" class="form-input" placeholder="Note (e.g. Eid'l Fitr special hours)" />
+        </div>
+        <button type="submit" class="btn btn-primary">Add Date Override</button>
+      </form>
+      <div id="dateOverridesList" style="margin-top:14px;"></div>
     </div>
   </main>
 

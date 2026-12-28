@@ -13,3 +13,4 @@ function send_json($data, $status = 200) {
   echo json_encode($data);
   exit;
 }
+define('ORDERS_FILE', __DIR__ . '/../data/orders.json');

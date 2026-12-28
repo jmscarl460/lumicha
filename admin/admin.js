@@ -295,3 +295,115 @@ function checkAdminAuth() {
 if (window.addEventListener) window.addEventListener("load", checkAdminAuth, false);
 else if (window.attachEvent) window.attachEvent("onload", checkAdminAuth);
 else window.onload = checkAdminAuth;
+
+/* ---------- Inline Menu Editing, Payments & Orders Manager ---------- */
+function renderAdminMenu() {
+  var c = document.getElementById("adminMenuList");
+  if (!c) return;
+  var list = storeData.menu || [];
+  var html = "", i, m, chk;
+  for (i = 0; i < list.length; i++) {
+    m = list[i];
+    chk = m.soldOut ? ' checked="checked"' : "";
+    html += '<div class="admin-row clearfix">';
+    html += '<div class="clearfix">';
+    html += '<div class="admin-grid-cell-wide"><input type="text" class="form-input" id="em_name_' + i + '" value="' + m.name + '" /></div>';
+    html += '<div class="admin-grid-cell"><input type="number" class="form-input" id="em_price_' + i + '" value="' + m.price + '" /></div>';
+    html += '<div class="admin-grid-cell"><select class="form-input" id="em_cat_' + i + '"><option value="matcha"' + (m.cat === "matcha" ? " selected" : "") + '>Matcha</option><option value="hojicha"' + (m.cat === "hojicha" ? " selected" : "") + '>Hojicha</option></select></div>';
+    html += '</div>';
+    html += '<div class="clearfix" style="margin-top:6px;">';
+    html += '<div class="admin-grid-cell-wide"><input type="text" class="form-input" id="em_sizes_' + i + '" value="' + (m.sizes || "") + '" placeholder="Sizes" /></div>';
+    html += '<div class="admin-grid-cell-wide"><input type="text" class="form-input" id="em_addons_' + i + '" value="' + (m.addons || "") + '" placeholder="Add-ons" /></div>';
+    html += '</div>';
+    html += '<div class="form-group" style="margin-top:6px;"><input type="text" class="form-input" id="em_desc_' + i + '" value="' + (m.desc || "") + '" placeholder="Description" /></div>';
+    html += '<label style="font-size:13px;color:#8A1F1F;margin-right:12px;"><input type="checkbox" id="em_sold_' + i + '"' + chk + ' /> Sold Out</label>';
+    html += '<button type="button" class="btn btn-primary" style="padding:4px 12px;font-size:12px;" onclick="saveMenuItem(' + i + ');">Save Item</button>';
+    html += '<button type="button" class="btn btn-outline" style="padding:4px 12px;font-size:12px;float:right;" onclick="removeMenuItem(' + i + ');">Delete</button>';
+    html += "</div>";
+  }
+  c.innerHTML = html || '<p class="admin-note">No menu items yet.</p>';
+}
+
+function saveMenuItem(idx) {
+  var m = storeData.menu[idx];
+  if (!m) return;
+  m.name = document.getElementById("em_name_" + idx).value;
+  m.price = parseFloat(document.getElementById("em_price_" + idx).value) || 0;
+  m.cat = document.getElementById("em_cat_" + idx).value;
+  m.sizes = document.getElementById("em_sizes_" + idx).value;
+  m.addons = document.getElementById("em_addons_" + idx).value;
+  m.desc = document.getElementById("em_desc_" + idx).value;
+  m.soldOut = !!document.getElementById("em_sold_" + idx).checked;
+  persistStoreData("Menu item updated!");
+}
+
+function renderPaymentsForm() {
+  var p = storeData.payments || {};
+  if (document.getElementById("pGcashName")) document.getElementById("pGcashName").value = p.gcashName || "";
+  if (document.getElementById("pGcashNum")) document.getElementById("pGcashNum").value = p.gcashNumber || "";
+  if (document.getElementById("pMayaName")) document.getElementById("pMayaName").value = p.mayaName || "";
+  if (document.getElementById("pMayaNum")) document.getElementById("pMayaNum").value = p.mayaNumber || "";
+  if (document.getElementById("pCardNote")) document.getElementById("pCardNote").value = p.cardNote || "";
+  if (document.getElementById("pCodNote")) document.getElementById("pCodNote").value = p.codNote || "";
+}
+
+function savePayments(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  else if (window.event) window.event.returnValue = false;
+  storeData.payments = {
+    gcashName: document.getElementById("pGcashName").value,
+    gcashNumber: document.getElementById("pGcashNum").value,
+    mayaName: document.getElementById("pMayaName").value,
+    mayaNumber: document.getElementById("pMayaNum").value,
+    cardNote: document.getElementById("pCardNote").value,
+    codNote: document.getElementById("pCodNote").value
+  };
+  persistStoreData("Payment settings saved!");
+  return false;
+}
+
+function renderAdminOrders(orders) {
+  var box = document.getElementById("adminOrdersList");
+  if (!box) return;
+  if (!orders || !orders.length) { box.innerHTML = '<p class="admin-note">No orders yet.</p>'; return; }
+  var html = "", i, o, j, itemsTxt, statuses = ["Pending", "Preparing", "Ready", "Completed", "Cancelled"], opts;
+  for (i = 0; i < orders.length; i++) {
+    o = orders[i];
+    itemsTxt = [];
+    for (j = 0; j < (o.items || []).length; j++) itemsTxt.push(o.items[j].qty + "x " + o.items[j].name);
+    opts = "";
+    for (j = 0; j < statuses.length; j++) {
+      opts += '<option value="' + statuses[j] + '"' + (o.status === statuses[j] ? " selected" : "") + ">" + statuses[j] + "</option>";
+    }
+    html += '<div class="admin-row clearfix">';
+    html += '<div style="float:right;"><select class="form-input" style="width:auto;padding:4px 8px;font-size:12px;" onchange="updateOrderStatus(\'' + o.id + '\', this.value);">' + opts + "</select></div>";
+    html += "<strong>" + o.id + "</strong> &bull; P" + o.total + " &bull; <strong>" + o.paymentMethod + "</strong>" + (o.paymentRef ? " (Ref: " + o.paymentRef + ")" : "");
+    html += '<div class="admin-note" style="margin-top:4px;">' + o.customerName + " (" + o.phone + ") &bull; " + o.fulfillment + (o.address ? " - " + o.address : "") + "<br />" + itemsTxt.join(", ") + "</div></div>";
+  }
+  box.innerHTML = html;
+}
+
+function loadAdminOrders() {
+  apiCall("GET", "../api/orders.php", null, function (res, code) {
+    if (code === 200 && res) {
+      renderAdminOrders(res);
+    } else {
+      var local = safeParseJSON(storageGet("lumicha_local_orders")) || [];
+      renderAdminOrders(local);
+    }
+  });
+}
+
+function updateOrderStatus(id, status) {
+  apiCall("POST", "../api/orders.php?action=status", { id: id, status: status }, function (res, code) {
+    if (code === 200 && res && res.ok) showMsg("adminStatus", "Order " + id + " marked " + status + ".", false);
+  });
+}
+
+var _origLoadDashboard = loadDashboardData;
+loadDashboardData = function () {
+  _origLoadDashboard();
+  renderPaymentsForm();
+  loadAdminOrders();
+  window.setTimeout(renderPaymentsForm, 600);
+};

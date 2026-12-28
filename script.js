@@ -422,3 +422,237 @@ addLoadEvent(function () {
   loadStoreData();
   fetchWeeklyHolidays();
 });
+
+/* ---------- Cart & Ordering System ---------- */
+var CART_KEY = "lumicha_cart";
+var ORDERS_LOCAL_KEY = "lumicha_local_orders";
+
+function getCart() {
+  var parsed = safeParseJSON(storageGet(CART_KEY));
+  return (parsed && parsed.length) ? parsed : [];
+}
+
+function saveCart(cart) {
+  storageSet(CART_KEY, safeStringifyJSON(cart));
+  updateCartBadge();
+}
+
+function updateCartBadge() {
+  var cart = getCart();
+  var count = 0, i;
+  for (i = 0; i < cart.length; i++) count += (cart[i].qty || 1);
+  var badges = document.getElementsByTagName("span"), b;
+  for (i = 0; i < badges.length; i++) {
+    b = badges[i];
+    if (hasClass(b, "cart-badge")) b.innerHTML = String(count);
+  }
+}
+
+function addToCart(itemId) {
+  var items = (currentStore && currentStore.menu) ? currentStore.menu : DEFAULT_STORE.menu;
+  var found = null, i;
+  for (i = 0; i < items.length; i++) {
+    if (items[i].id === itemId) { found = items[i]; break; }
+  }
+  if (!found || found.soldOut) return;
+
+  var cart = getCart(), exists = false;
+  for (i = 0; i < cart.length; i++) {
+    if (cart[i].id === found.id) { cart[i].qty += 1; exists = true; break; }
+  }
+  if (!exists) {
+    cart.push({ id: found.id, name: found.name, price: parseFloat(found.price), qty: 1 });
+  }
+  saveCart(cart);
+
+  var btn = document.getElementById("addBtn_" + itemId);
+  if (btn) {
+    btn.innerHTML = "Added!";
+    window.setTimeout(function () { btn.innerHTML = "Add to Cart"; }, 900);
+  }
+}
+
+function changeCartQty(idx, delta) {
+  var cart = getCart();
+  if (!cart[idx]) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  saveCart(cart);
+  renderCartPage();
+}
+
+function clearCart() {
+  saveCart([]);
+  renderCartPage();
+}
+
+function renderMenuGrid() {
+  var grid = document.getElementById("menuGrid");
+  if (!grid) return;
+  var items = currentStore.menu || DEFAULT_STORE.menu;
+  var html = "", i, it;
+  for (i = 0; i < items.length; i++) {
+    it = items[i];
+    if (currentMenuCat !== "all" && it.cat !== currentMenuCat) continue;
+    html += '<div class="grid-col-3 menu-col" data-cat="' + it.cat + '">';
+    html += '<div class="card menu-item' + (it.soldOut ? " menu-soldout" : "") + '">';
+    html += '<div class="clearfix"><span class="menu-price">P' + it.price + "</span>";
+    html += "<h3>" + it.name + (it.soldOut ? '<span class="soldout-tag">Sold Out</span>' : "") + "</h3></div>";
+    html += "<p>" + it.desc + "</p>";
+    if (it.sizes) html += '<span class="menu-meta"><strong>Sizes:</strong> ' + it.sizes + "</span>";
+    if (it.addons) html += '<span class="menu-meta"><strong>Add-ons:</strong> ' + it.addons + "</span>";
+    if (!it.soldOut) {
+      html += '<button type="button" class="quick-order-btn" style="border:0;cursor:pointer;" id="addBtn_' + it.id + '" onclick="addToCart(\'' + it.id + '\');">Add to Cart</button>';
+      html += ' <a class="btn btn-outline" style="padding:5px 12px;font-size:12px;margin-top:10px;" href="order.html">View Cart</a>';
+    }
+    html += "</div></div>";
+  }
+  grid.innerHTML = html || '<p style="text-align:center;color:#666B60;">No drinks available in this category.</p>';
+}
+
+function renderCartPage() {
+  var box = document.getElementById("cartContainer");
+  if (!box) return;
+  var cart = getCart();
+  if (!cart.length) {
+    box.innerHTML = '<p style="color:#666B60;">Your cart is empty. <a href="menu.html" style="color:#124E2A;font-weight:700;">Browse the menu</a> to add drinks.</p>';
+    var totalEl = document.getElementById("cartTotal");
+    if (totalEl) totalEl.innerHTML = "Total: P0";
+    return;
+  }
+  var html = '<table class="cart-table" cellspacing="0" cellpadding="0"><tr><th>Drink</th><th>Qty</th><th style="text-align:right;">Subtotal</th></tr>';
+  var i, c, sub, total = 0;
+  for (i = 0; i < cart.length; i++) {
+    c = cart[i];
+    sub = c.price * c.qty;
+    total += sub;
+    html += "<tr><td><strong>" + c.name + "</strong><br /><span style=\"font-size:12px;color:#666B60;\">P" + c.price + " each</span></td>";
+    html += '<td><button type="button" class="qty-btn" onclick="changeCartQty(' + i + ', -1);">-</button>';
+    html += '<span class="qty-val">' + c.qty + "</span>";
+    html += '<button type="button" class="qty-btn" onclick="changeCartQty(' + i + ', 1);">+</button></td>';
+    html += '<td style="text-align:right;"><strong>P' + sub + "</strong></td></tr>";
+  }
+  html += "</table>";
+  box.innerHTML = html;
+  var tEl = document.getElementById("cartTotal");
+  if (tEl) tEl.innerHTML = "Total: P" + total;
+}
+
+function updatePaymentInfo() {
+  var box = document.getElementById("paymentInfoBox");
+  var refGroup = document.getElementById("paymentRefGroup");
+  var cardGroup = document.getElementById("cardNoteGroup");
+  if (!box) return;
+
+  var radios = document.getElementsByName("paymentMethod");
+  var chosen = "COD", i, lbl;
+  for (i = 0; i < radios.length; i++) {
+    lbl = radios[i].parentNode;
+    if (radios[i].checked) {
+      chosen = radios[i].value;
+      addClass(lbl, "pay-option-active");
+    } else {
+      removeClass(lbl, "pay-option-active");
+    }
+  }
+
+  var p = (currentStore && currentStore.payments) ? currentStore.payments : {
+    gcashName: "Lumicha Cafe", gcashNumber: "0928 279 3633",
+    mayaName: "Lumicha Cafe", mayaNumber: "0928 279 3633",
+    cardNote: "Card payments are processed upon confirmation via PayMongo/POS terminal link.",
+    codNote: "Please prepare exact cash upon pickup or delivery."
+  };
+
+  if (chosen === "GCash") {
+    box.innerHTML = "<strong>GCash Details:</strong> " + p.gcashName + " &bull; <strong>" + p.gcashNumber + "</strong><br />Send total amount, then enter your GCash reference number below.";
+    if (refGroup) refGroup.style.display = "block";
+    if (cardGroup) cardGroup.style.display = "none";
+  } else if (chosen === "Maya") {
+    box.innerHTML = "<strong>Maya Details:</strong> " + p.mayaName + " &bull; <strong>" + p.mayaNumber + "</strong><br />Send total amount, then enter your Maya reference number below.";
+    if (refGroup) refGroup.style.display = "block";
+    if (cardGroup) cardGroup.style.display = "none";
+  } else if (chosen === "Card") {
+    box.innerHTML = "<strong>Card Payment:</strong> " + p.cardNote;
+    if (refGroup) refGroup.style.display = "none";
+    if (cardGroup) cardGroup.style.display = "block";
+  } else {
+    box.innerHTML = "<strong>Cash on Delivery / Pickup (COD):</strong> " + p.codNote;
+    if (refGroup) refGroup.style.display = "none";
+    if (cardGroup) cardGroup.style.display = "none";
+  }
+}
+
+function toggleAddressField() {
+  var sel = document.getElementById("fulfillment");
+  var grp = document.getElementById("addressGroup");
+  if (!sel || !grp) return;
+  grp.style.display = (sel.value === "Delivery") ? "block" : "none";
+}
+
+function submitOrder(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  else if (window.event) window.event.returnValue = false;
+
+  var cart = getCart();
+  var status = document.getElementById("orderStatus");
+  if (!cart.length) {
+    if (status) { status.className = "status-msg status-err"; status.style.display = "block"; status.innerHTML = "Your cart is empty. Add a drink first."; }
+    return false;
+  }
+
+  var radios = document.getElementsByName("paymentMethod"), method = "COD", i;
+  for (i = 0; i < radios.length; i++) if (radios[i].checked) method = radios[i].value;
+
+  var refVal = document.getElementById("paymentRef") ? document.getElementById("paymentRef").value : "";
+  if ((method === "GCash" || method === "Maya") && !refVal.replace(/\s+/g, "")) {
+    if (status) { status.className = "status-msg status-err"; status.style.display = "block"; status.innerHTML = "Please enter your " + method + " reference number."; }
+    return false;
+  }
+
+  var payload = {
+    customerName: document.getElementById("custName").value,
+    phone: document.getElementById("custPhone").value,
+    fulfillment: document.getElementById("fulfillment").value,
+    address: document.getElementById("custAddress").value,
+    notes: document.getElementById("orderNotes").value,
+    paymentMethod: method,
+    paymentRef: refVal,
+    items: cart
+  };
+
+  if (status) { status.className = "status-msg"; status.style.display = "block"; status.innerHTML = "Placing your order..."; }
+
+  httpRequest("POST", "api/orders.php", payload, function (res, code) {
+    if (code === 200 && res && res.ok) {
+      var o = res.order;
+      saveCart([]);
+      renderCartPage();
+      document.getElementById("checkoutForm").reset();
+      updatePaymentInfo();
+      status.innerHTML = "Order confirmed! Ref: <strong>" + o.id + "</strong> &bull; Total: <strong>P" + o.total + "</strong> (" + o.paymentMethod + ").";
+    } else if (code === 0 || code === 404 || code === 405) {
+      var total = 0, lines = [];
+      for (i = 0; i < cart.length; i++) {
+        total += cart[i].price * cart[i].qty;
+        lines.push(cart[i].qty + "x " + cart[i].name);
+      }
+      var smsText = "Lumicha Order (" + method + (refVal ? " Ref:" + refVal : "") + "): " + lines.join(", ") + " | Total P" + total + " | " + payload.fulfillment + " | " + payload.customerName + " " + payload.phone;
+      var localOrders = safeParseJSON(storageGet(ORDERS_LOCAL_KEY)) || [];
+      localOrders.unshift({ id: "LOCAL-" + new Date().getTime(), createdAt: "Just now", customerName: payload.customerName, phone: payload.phone, fulfillment: payload.fulfillment, address: payload.address, paymentMethod: method, paymentRef: refVal, items: cart, total: total, status: "Pending" });
+      storageSet(ORDERS_LOCAL_KEY, safeStringifyJSON(localOrders));
+      saveCart([]);
+      renderCartPage();
+      status.innerHTML = 'Order saved! <a href="sms:' + PHONE_NUMBER + '?body=' + encodeURIComponent(smsText) + '">Tap here to send via SMS to ' + PHONE_NUMBER + "</a>.";
+    } else {
+      status.className = "status-msg status-err";
+      status.innerHTML = (res && res.error) ? res.error : "Could not place order.";
+    }
+  });
+  return false;
+}
+
+addLoadEvent(function () {
+  updateCartBadge();
+  renderCartPage();
+  updatePaymentInfo();
+});

@@ -599,3 +599,81 @@ html, body, h1, h2, h3, h4, h5, h6, p, a, span, div, button, input, textarea, se
   text-decoration: none;
 }
 .social-links a:hover { text-decoration: underline; }
+
+/* Cart & Checkout Styles (IE 5.0-11 Compatible) */
+.cart-badge {
+  display: inline-block;
+  background-color: #F9E5C9;
+  color: #8A4F0B;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  margin-left: 4px;
+  -webkit-border-radius: 10px;
+  -moz-border-radius: 10px;
+  border-radius: 10px;
+}
+.qty-btn {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  line-height: 24px;
+  text-align: center;
+  border: 1px solid #124E2A;
+  background-color: #FFFFFF;
+  color: #124E2A;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  border-radius: 4px;
+}
+.qty-val {
+  display: inline-block;
+  min-width: 24px;
+  text-align: center;
+  font-weight: 700;
+}
+.cart-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cart-table td, .cart-table th {
+  padding: 10px 6px;
+  border-bottom: 1px solid #E6DACB;
+  text-align: left;
+  font-size: 14px;
+}
+.pay-option {
+  display: block;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #D5C7B6;
+  background-color: #FAF5EE;
+  cursor: pointer;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  border-radius: 8px;
+}
+.pay-option-active {
+  border-color: #124E2A;
+  background-color: #EEF3E6;
+}
+.pay-info-box {
+  padding: 12px;
+  margin: 10px 0 14px;
+  background-color: #F3E5D8;
+  border: 1px solid #E6DACB;
+  font-size: 13px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  border-radius: 8px;
+}
+.total-line {
+  font-size: 18px;
+  font-weight: 700;
+  color: #124E2A;
+  text-align: right;
+  padding-top: 12px;
+}

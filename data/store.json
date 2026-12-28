@@ -1,24 +1,153 @@
 {
   "hours": [
-    { "day": 1, "name": "Monday",    "open": "12:30 PM", "close": "8:30 PM", "closed": false, "note": "" },
-    { "day": 2, "name": "Tuesday",   "open": "12:30 PM", "close": "8:30 PM", "closed": false, "note": "" },
-    { "day": 3, "name": "Wednesday", "open": "12:30 PM", "close": "8:30 PM", "closed": false, "note": "" },
-    { "day": 4, "name": "Thursday",  "open": "12:30 PM", "close": "8:30 PM", "closed": false, "note": "" },
-    { "day": 5, "name": "Friday",    "open": "2:00 PM",  "close": "8:30 PM", "closed": false, "note": "" },
-    { "day": 6, "name": "Saturday",  "open": "12:30 PM", "close": "8:30 PM", "closed": false, "note": "" },
-    { "day": 0, "name": "Sunday",    "open": "12:30 PM", "close": "8:30 PM", "closed": false, "note": "" }
+    {
+      "day": 1,
+      "name": "Monday",
+      "open": "12:30 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": ""
+    },
+    {
+      "day": 2,
+      "name": "Tuesday",
+      "open": "12:30 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": ""
+    },
+    {
+      "day": 3,
+      "name": "Wednesday",
+      "open": "12:30 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": ""
+    },
+    {
+      "day": 4,
+      "name": "Thursday",
+      "open": "12:30 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": ""
+    },
+    {
+      "day": 5,
+      "name": "Friday",
+      "open": "2:00 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": ""
+    },
+    {
+      "day": 6,
+      "name": "Saturday",
+      "open": "12:30 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": ""
+    },
+    {
+      "day": 0,
+      "name": "Sunday",
+      "open": "12:30 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": ""
+    }
   ],
   "dateOverrides": [
-    { "date": "2026-12-30", "open": "12:30 PM", "close": "8:30 PM", "closed": false, "note": "Rizal Day - Hours might differ" },
-    { "date": "2026-12-31", "open": "12:30 PM", "close": "8:30 PM", "closed": false, "note": "New Year's Eve - Hours might differ" },
-    { "date": "2027-01-01", "open": "2:00 PM",  "close": "8:30 PM", "closed": false, "note": "New Year's Day - Hours might differ" }
+    {
+      "date": "2026-12-30",
+      "open": "12:30 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": "Rizal Day - Hours might differ"
+    },
+    {
+      "date": "2026-12-31",
+      "open": "12:30 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": "New Year's Eve - Hours might differ"
+    },
+    {
+      "date": "2027-01-01",
+      "open": "2:00 PM",
+      "close": "8:30 PM",
+      "closed": false,
+      "note": "New Year's Day - Hours might differ"
+    }
   ],
   "menu": [
-    { "id": "m1", "cat": "matcha",  "name": "Signature Matcha Latte", "desc": "Hand-whisked ceremonial matcha poured over chilled creamy milk.", "price": 140, "sizes": "12oz / 16oz (+P25)", "addons": "Oat milk +P30, Extra shot +P40", "soldOut": false },
-    { "id": "m2", "cat": "matcha",  "name": "Iced Usucha",            "desc": "Clean, bright, and refreshing pure whisked matcha over ice.",    "price": 120, "sizes": "12oz / 16oz (+P20)", "addons": "Sweetener free, Extra shot +P40", "soldOut": false },
-    { "id": "m3", "cat": "matcha",  "name": "Matcha Cream Cloud",     "desc": "Silky sweet cream crown floating on rich green tea.",            "price": 155, "sizes": "12oz / 16oz (+P25)", "addons": "Oat milk +P30, Sea salt cream +P25", "soldOut": false },
-    { "id": "h1", "cat": "hojicha", "name": "Roasted Hojicha Latte",  "desc": "Toasty, nutty Japanese roasted green tea with velvety milk.",    "price": 140, "sizes": "12oz / 16oz (+P25)", "addons": "Oat milk +P30, Brown sugar +P15", "soldOut": false },
-    { "id": "h2", "cat": "hojicha", "name": "Iced Hojicha",           "desc": "Low-caffeine, smooth roasted aroma served crisp over ice.",      "price": 115, "sizes": "12oz / 16oz (+P20)", "addons": "Honey +P15", "soldOut": false },
-    { "id": "h3", "cat": "hojicha", "name": "Hojicha Sea Salt Cream", "desc": "Caramel-like roasted tea topped with light savory cream.",       "price": 155, "sizes": "12oz / 16oz (+P25)", "addons": "Oat milk +P30, Extra cream +P25", "soldOut": false }
-  ]
+    {
+      "id": "m1",
+      "cat": "matcha",
+      "name": "Signature Matcha Latte",
+      "desc": "Hand-whisked ceremonial matcha poured over chilled creamy milk.",
+      "price": 140,
+      "sizes": "12oz / 16oz (+P25)",
+      "addons": "Oat milk +P30, Extra shot +P40",
+      "soldOut": false
+    },
+    {
+      "id": "m2",
+      "cat": "matcha",
+      "name": "Iced Usucha",
+      "desc": "Clean, bright, and refreshing pure whisked matcha over ice.",
+      "price": 120,
+      "sizes": "12oz / 16oz (+P20)",
+      "addons": "Sweetener free, Extra shot +P40",
+      "soldOut": false
+    },
+    {
+      "id": "m3",
+      "cat": "matcha",
+      "name": "Matcha Cream Cloud",
+      "desc": "Silky sweet cream crown floating on rich green tea.",
+      "price": 155,
+      "sizes": "12oz / 16oz (+P25)",
+      "addons": "Oat milk +P30, Sea salt cream +P25",
+      "soldOut": false
+    },
+    {
+      "id": "h1",
+      "cat": "hojicha",
+      "name": "Roasted Hojicha Latte",
+      "desc": "Toasty, nutty Japanese roasted green tea with velvety milk.",
+      "price": 140,
+      "sizes": "12oz / 16oz (+P25)",
+      "addons": "Oat milk +P30, Brown sugar +P15",
+      "soldOut": false
+    },
+    {
+      "id": "h2",
+      "cat": "hojicha",
+      "name": "Iced Hojicha",
+      "desc": "Low-caffeine, smooth roasted aroma served crisp over ice.",
+      "price": 115,
+      "sizes": "12oz / 16oz (+P20)",
+      "addons": "Honey +P15",
+      "soldOut": false
+    },
+    {
+      "id": "h3",
+      "cat": "hojicha",
+      "name": "Hojicha Sea Salt Cream",
+      "desc": "Caramel-like roasted tea topped with light savory cream.",
+      "price": 155,
+      "sizes": "12oz / 16oz (+P25)",
+      "addons": "Oat milk +P30, Extra cream +P25",
+      "soldOut": false
+    }
+  ],
+  "payments": {
+    "gcashName": "Lumicha Cafe",
+    "gcashNumber": "0928 279 3633",
+    "mayaName": "Lumicha Cafe",
+    "mayaNumber": "0928 279 3633",
+    "cardNote": "Card payments are processed upon confirmation via PayMongo/POS terminal link.",
+    "codNote": "Please prepare exact cash upon pickup or delivery."
+  }
 }

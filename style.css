@@ -4,7 +4,7 @@ html, body {
   padding: 0;
   background-color: #FAF5EE;
   color: #252A22;
-  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: "Inter";
   font-size: 16px;
   line-height: 1.5;
 }
@@ -126,14 +126,14 @@ header, nav, main, section, article, footer {
 }
 
 h1 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Inter";
   font-size: 36px;
   color: #124E2A;
   margin: 0 0 8px;
 }
 
 h2 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Inter";
   font-size: 26px;
   color: #124E2A;
   margin: 0 0 18px;
@@ -314,7 +314,7 @@ h2 {
   padding: 10px 12px;
   border: 1px solid #D5C7B6;
   background-color: #FAF5EE;
-  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: "Inter";
   font-size: 14px;
   color: #252A22;
   -webkit-border-radius: 8px;
@@ -444,7 +444,7 @@ h2 {
 
 /* Global Inter Font & Logo Image Badge (IE 5.0-11 Compatible) */
 html, body, h1, h2, h3, p, a, button, input, textarea, select, td, th {
-  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: "Inter";
 }
 .logo-badge {
   background-color: #F3E5D8;
@@ -497,4 +497,9 @@ html, body, h1, h2, h3, p, a, button, input, textarea, select, td, th {
   color: #666B60;
   font-size: 15px;
   margin: 0 0 22px;
+}
+
+/* Enforce Inter Font Everywhere */
+html, body, h1, h2, h3, h4, h5, h6, p, a, span, div, button, input, textarea, select, label, td, th, li, text {
+  font-family: "Inter";
 }

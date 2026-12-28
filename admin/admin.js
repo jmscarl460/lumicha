@@ -1,204 +1,297 @@
-/* Lumicha Cafe - Standalone Admin JS (IE 5.0-11, Old Safari Compatible) */
+/* Lumicha Cafe - Standalone Admin JS (API Sync + Local Fallback, IE 5.0-11 Compatible) */
 
-var ADMIN_PIN = "lumicha2026";
-var STORAGE_KEY = "lumicha_hours_overrides";
+var ADMIN_PIN_FALLBACK = "lumicha2026";
+var STORE_CACHE_KEY = "lumicha_store_data";
 var SESSION_KEY = "lumicha_admin_logged_in";
 
-var DEFAULT_SCHEDULE = [
-  { day: 1, name: "Monday",    open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 2, name: "Tuesday",   open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 3, name: "Wednesday", open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 4, name: "Thursday",  open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 5, name: "Friday",    open: "2:00 PM",  close: "8:30 PM", closed: false, note: "" },
-  { day: 6, name: "Saturday",  open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 0, name: "Sunday",    open: "12:30 PM", close: "8:30 PM", closed: false, note: "" }
-];
+var DEFAULT_STORE = {
+  hours: [
+    { day: 1, name: "Monday",    open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 2, name: "Tuesday",   open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 3, name: "Wednesday", open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 4, name: "Thursday",  open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 5, name: "Friday",    open: "2:00 PM",  close: "8:30 PM", closed: false, note: "" },
+    { day: 6, name: "Saturday",  open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 0, name: "Sunday",    open: "12:30 PM", close: "8:30 PM", closed: false, note: "" }
+  ],
+  dateOverrides: [],
+  menu: []
+};
+
+var storeData = DEFAULT_STORE;
 
 function safeParseJSON(str) {
   if (!str) return null;
-  if (window.JSON && window.JSON.parse) {
-    try { return window.JSON.parse(str); } catch (e) { return null; }
-  }
+  if (window.JSON && window.JSON.parse) { try { return window.JSON.parse(str); } catch (e) { return null; } }
   try { return eval("(" + str + ")"); } catch (e2) { return null; }
 }
-
 function safeStringifyJSON(obj) {
-  if (window.JSON && window.JSON.stringify) {
-    return window.JSON.stringify(obj);
-  }
+  if (window.JSON && window.JSON.stringify) return window.JSON.stringify(obj);
   var out = [], k;
   if (obj instanceof Array) {
     for (k = 0; k < obj.length; k++) out.push(safeStringifyJSON(obj[k]));
     return "[" + out.join(",") + "]";
   }
   if (typeof obj === "object" && obj !== null) {
-    for (k in obj) {
-      if (obj.hasOwnProperty(k)) out.push('"' + k + '":' + safeStringifyJSON(obj[k]));
-    }
+    for (k in obj) { if (obj.hasOwnProperty(k)) out.push('"' + k + '":' + safeStringifyJSON(obj[k])); }
     return "{" + out.join(",") + "}";
   }
-  if (typeof obj === "string") {
-    return '"' + obj.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
-  }
+  if (typeof obj === "string") return '"' + obj.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
   return String(obj);
 }
 
-function storageSet(key, val) {
-  try {
-    if (window.localStorage) {
-      window.localStorage.setItem(key, val);
-      return;
-    }
-  } catch (e) {}
-  var d = new Date();
-  d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000));
-  document.cookie = key + "=" + encodeURIComponent(val) + "; expires=" + d.toUTCString() + "; path=/";
+function storageSet(k, v) {
+  try { if (window.localStorage) { window.localStorage.setItem(k, v); return; } } catch (e) {}
+  var d = new Date(); d.setTime(d.getTime() + 365 * 24 * 60 * 60 * 1000);
+  document.cookie = k + "=" + encodeURIComponent(v) + "; expires=" + d.toUTCString() + "; path=/";
 }
-
-function storageGet(key) {
-  try {
-    if (window.localStorage) {
-      var v = window.localStorage.getItem(key);
-      if (v !== null) return v;
-    }
-  } catch (e) {}
-  var nameEQ = key + "=";
-  var ca = document.cookie.split(";");
-  var i, c;
+function storageGet(k) {
+  try { if (window.localStorage) { var v = window.localStorage.getItem(k); if (v !== null) return v; } } catch (e) {}
+  var nameEQ = k + "=", ca = document.cookie.split(";"), i, c;
   for (i = 0; i < ca.length; i++) {
-    c = ca[i];
-    while (c.charAt(0) === " ") c = c.substring(1, c.length);
+    c = ca[i]; while (c.charAt(0) === " ") c = c.substring(1, c.length);
     if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
   }
   return null;
 }
-
-function storageRemove(key) {
-  try { if (window.localStorage) window.localStorage.removeItem(key); } catch (e) {}
-  document.cookie = key + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
+function storageRemove(k) {
+  try { if (window.localStorage) window.localStorage.removeItem(k); } catch (e) {}
+  document.cookie = k + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
 }
 
-function loadSavedSchedule() {
-  var parsed = safeParseJSON(storageGet(STORAGE_KEY));
-  if (parsed && parsed.length === 7) return parsed;
-  return DEFAULT_SCHEDULE;
+function createXHR() {
+  if (window.XMLHttpRequest) return new XMLHttpRequest();
+  if (window.ActiveXObject) {
+    try { return new ActiveXObject("Msxml2.XMLHTTP"); } catch (e) {}
+    try { return new ActiveXObject("Microsoft.XMLHTTP"); } catch (e2) {}
+  }
+  return null;
+}
+function apiCall(method, url, payload, cb) {
+  var xhr = createXHR();
+  if (!xhr) { cb(null, 0); return; }
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState === 4) {
+      var data = (xhr.status >= 200 && xhr.status < 300) ? safeParseJSON(xhr.responseText) : safeParseJSON(xhr.responseText);
+      cb(data, xhr.status);
+    }
+  };
+  try {
+    xhr.open(method, url, true);
+    if (method === "POST") xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.send(payload ? safeStringifyJSON(payload) : null);
+  } catch (e) { cb(null, 0); }
 }
 
+function showMsg(id, text, isErr) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = text;
+  el.className = "status-msg" + (isErr ? " status-err" : "");
+  el.style.display = "block";
+  if (!isErr) window.setTimeout(function () { el.style.display = "none"; }, 3500);
+}
+
+/* Auth */
 function adminLogin(e) {
   if (e && e.preventDefault) e.preventDefault();
   else if (window.event) window.event.returnValue = false;
+  var pin = document.getElementById("adminPin").value;
 
-  var pinInput = document.getElementById("adminPin");
-  var errBox = document.getElementById("loginError");
-  var entered = pinInput ? pinInput.value : "";
-
-  if (entered === ADMIN_PIN) {
-    storageSet(SESSION_KEY, "1");
-    if (errBox) errBox.style.display = "none";
-    window.location.href = "dashboard.html";
-  } else {
-    if (errBox) {
-      errBox.innerHTML = "Incorrect PIN. Try again.";
-      errBox.style.display = "block";
+  apiCall("POST", "../api/data.php?action=login", { pin: pin }, function (res, code) {
+    if (code === 200 && res && res.ok) {
+      storageSet(SESSION_KEY, "1");
+      window.location.href = "dashboard.html";
+    } else if (code === 0 || code === 404 || code === 405) {
+      if (pin === ADMIN_PIN_FALLBACK) {
+        storageSet(SESSION_KEY, "1");
+        window.location.href = "dashboard.html";
+      } else {
+        showMsg("loginError", "Incorrect PIN.", true);
+      }
+    } else {
+      showMsg("loginError", (res && res.error) ? res.error : "Incorrect PIN.", true);
     }
-  }
+  });
   return false;
 }
 
 function adminLogout() {
-  storageRemove(SESSION_KEY);
-  window.location.href = "index.html";
+  apiCall("POST", "../api/data.php?action=logout", {}, function () {
+    storageRemove(SESSION_KEY);
+    window.location.href = "index.html";
+  });
 }
 
-function renderAdminForm() {
-  var container = document.getElementById("adminDaysContainer");
-  if (!container) return;
-
-  var schedule = loadSavedSchedule();
-  var html = "";
-  var i, item, rowCls, checked;
-
-  for (i = 0; i < schedule.length; i++) {
-    item = schedule[i];
-    rowCls = "admin-row clearfix" + (i === schedule.length - 1 ? " admin-row-last" : "");
-    checked = item.closed ? ' checked="checked"' : "";
-
-    html += '<div class="' + rowCls + '">';
-    html += '<span class="admin-label">' + item.name + ' <label style="font-weight:normal;color:#666B60;margin-left:10px;"><input type="checkbox" id="closed_' + i + '"' + checked + ' /> Closed</label></span>';
-    html += '<div class="admin-grid-cell"><input type="text" class="form-input" id="open_' + i + '" value="' + item.open + '" placeholder="Open (e.g. 12:30 PM)" /></div>';
-    html += '<div class="admin-grid-cell"><input type="text" class="form-input" id="close_' + i + '" value="' + item.close + '" placeholder="Close (e.g. 8:30 PM)" /></div>';
-    html += '<div class="admin-grid-cell-wide"><input type="text" class="form-input" id="note_' + i + '" value="' + (item.note || "") + '" placeholder="Custom note (e.g. Holiday hours)" /></div>';
+/* Renderers */
+function renderAdminHours() {
+  var c = document.getElementById("adminDaysContainer");
+  if (!c) return;
+  var html = "", i, it, chk;
+  for (i = 0; i < storeData.hours.length; i++) {
+    it = storeData.hours[i];
+    chk = it.closed ? ' checked="checked"' : "";
+    html += '<div class="admin-row clearfix' + (i === storeData.hours.length - 1 ? " admin-row-last" : "") + '">';
+    html += '<span class="admin-label">' + it.name + ' <label style="font-weight:normal;color:#666B60;margin-left:10px;"><input type="checkbox" id="closed_' + i + '"' + chk + ' /> Closed</label></span>';
+    html += '<div class="admin-grid-cell"><input type="text" class="form-input" id="open_' + i + '" value="' + it.open + '" placeholder="Open" /></div>';
+    html += '<div class="admin-grid-cell"><input type="text" class="form-input" id="close_' + i + '" value="' + it.close + '" placeholder="Close" /></div>';
+    html += '<div class="admin-grid-cell-wide"><input type="text" class="form-input" id="note_' + i + '" value="' + (it.note || "") + '" placeholder="Note" /></div>';
     html += "</div>";
   }
-  container.innerHTML = html;
+  c.innerHTML = html;
+}
+
+function renderDateOverrides() {
+  var c = document.getElementById("dateOverridesList");
+  if (!c) return;
+  var list = storeData.dateOverrides || [];
+  if (!list.length) { c.innerHTML = '<p class="admin-note">No date-specific overrides set.</p>'; return; }
+  var html = "", i, o;
+  for (i = 0; i < list.length; i++) {
+    o = list[i];
+    html += '<div class="admin-row clearfix"><strong>' + o.date + "</strong> &mdash; ";
+    html += (o.closed ? "Closed" : (o.open + " - " + o.close));
+    if (o.note) html += " (" + o.note + ")";
+    html += ' <button type="button" class="btn btn-outline" style="padding:3px 10px;font-size:11px;float:right;" onclick="removeDateOverride(' + i + ');">Remove</button></div>';
+  }
+  c.innerHTML = html;
+}
+
+function addDateOverride(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  else if (window.event) window.event.returnValue = false;
+  var d = document.getElementById("ovDate").value;
+  if (!d) return false;
+  storeData.dateOverrides.push({
+    date: d,
+    open: document.getElementById("ovOpen").value || "12:30 PM",
+    close: document.getElementById("ovClose").value || "8:30 PM",
+    closed: !!document.getElementById("ovClosed").checked,
+    note: document.getElementById("ovNote").value || ""
+  });
+  renderDateOverrides();
+  document.getElementById("ovForm").reset();
+  persistStoreData("Date override added & saved.");
+  return false;
+}
+
+function removeDateOverride(idx) {
+  storeData.dateOverrides.splice(idx, 1);
+  renderDateOverrides();
+  persistStoreData("Override removed & saved.");
+}
+
+function renderAdminMenu() {
+  var c = document.getElementById("adminMenuList");
+  if (!c) return;
+  var list = storeData.menu || [];
+  var html = "", i, m, chk;
+  for (i = 0; i < list.length; i++) {
+    m = list[i];
+    chk = m.soldOut ? ' checked="checked"' : "";
+    html += '<div class="admin-row clearfix">';
+    html += '<span class="admin-label">' + m.name + " (P" + m.price + ", " + m.cat + ') ';
+    html += '<label style="font-weight:normal;color:#8A1F1F;margin-left:10px;"><input type="checkbox" onchange="toggleSoldOut(' + i + ', this.checked);"' + chk + ' /> Sold Out</label>';
+    html += '<button type="button" class="btn btn-outline" style="padding:3px 10px;font-size:11px;float:right;" onclick="removeMenuItem(' + i + ');">Delete</button></span>';
+    html += '<span class="admin-note">' + m.desc + "</span></div>";
+  }
+  c.innerHTML = html || '<p class="admin-note">No menu items yet.</p>';
+}
+
+function toggleSoldOut(idx, val) {
+  storeData.menu[idx].soldOut = !!val;
+  persistStoreData("Sold out status updated.");
+}
+
+function removeMenuItem(idx) {
+  storeData.menu.splice(idx, 1);
+  renderAdminMenu();
+  persistStoreData("Menu item deleted.");
+}
+
+function addMenuItem(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  else if (window.event) window.event.returnValue = false;
+  var name = document.getElementById("mName").value;
+  var price = parseFloat(document.getElementById("mPrice").value);
+  if (!name || isNaN(price)) return false;
+  storeData.menu.push({
+    id: "item_" + new Date().getTime(),
+    cat: document.getElementById("mCat").value,
+    name: name,
+    price: price,
+    sizes: document.getElementById("mSizes").value,
+    addons: document.getElementById("mAddons").value,
+    desc: document.getElementById("mDesc").value,
+    soldOut: false
+  });
+  renderAdminMenu();
+  document.getElementById("menuForm").reset();
+  persistStoreData("Menu item added & saved.");
+  return false;
 }
 
 function saveAdminHours(e) {
   if (e && e.preventDefault) e.preventDefault();
   else if (window.event) window.event.returnValue = false;
-
-  var schedule = loadSavedSchedule();
-  var updated = [];
-  var i, openEl, closeEl, noteEl, closedEl;
-
-  for (i = 0; i < schedule.length; i++) {
-    openEl = document.getElementById("open_" + i);
-    closeEl = document.getElementById("close_" + i);
-    noteEl = document.getElementById("note_" + i);
-    closedEl = document.getElementById("closed_" + i);
-
-    updated.push({
-      day: schedule[i].day,
-      name: schedule[i].name,
-      open: openEl ? openEl.value : schedule[i].open,
-      close: closeEl ? closeEl.value : schedule[i].close,
-      closed: closedEl ? !!closedEl.checked : false,
-      note: noteEl ? noteEl.value : ""
-    });
+  var i;
+  for (i = 0; i < storeData.hours.length; i++) {
+    storeData.hours[i].open = document.getElementById("open_" + i).value;
+    storeData.hours[i].close = document.getElementById("close_" + i).value;
+    storeData.hours[i].note = document.getElementById("note_" + i).value;
+    storeData.hours[i].closed = !!document.getElementById("closed_" + i).checked;
   }
-
-  storageSet(STORAGE_KEY, safeStringifyJSON(updated));
-
-  var msg = document.getElementById("adminStatus");
-  if (msg) {
-    msg.innerHTML = "Hours saved! Visit the public Store Hours page to preview.";
-    msg.style.display = "block";
-    window.setTimeout(function () { msg.style.display = "none"; }, 3500);
-  }
+  persistStoreData("Weekly hours saved!");
   return false;
 }
 
-function resetAdminHours() {
-  storageRemove(STORAGE_KEY);
-  renderAdminForm();
-  var msg = document.getElementById("adminStatus");
-  if (msg) {
-    msg.innerHTML = "Reset to default Lumicha Cafe hours.";
-    msg.style.display = "block";
-    window.setTimeout(function () { msg.style.display = "none"; }, 3000);
-  }
+function persistStoreData(okMsg) {
+  storageSet(STORE_CACHE_KEY, safeStringifyJSON(storeData));
+  apiCall("POST", "../api/data.php", storeData, function (res, code) {
+    if (code === 200 && res && res.ok) {
+      showMsg("adminStatus", okMsg + " (Synced live to server.)", false);
+    } else if (code === 0 || code === 404 || code === 405) {
+      showMsg("adminStatus", okMsg + " (Saved locally—upload to PHP host for live sync.)", false);
+    } else {
+      showMsg("adminStatus", (res && res.error) ? res.error : "Server save failed.", true);
+    }
+  });
+}
+
+function loadDashboardData() {
+  var cached = safeParseJSON(storageGet(STORE_CACHE_KEY));
+  if (cached && cached.hours) storeData = cached;
+  renderAdminHours();
+  renderDateOverrides();
+  renderAdminMenu();
+
+  apiCall("GET", "../api/data.php", null, function (data) {
+    if (data && data.hours) {
+      storeData = data;
+      storageSet(STORE_CACHE_KEY, safeStringifyJSON(data));
+      renderAdminHours();
+      renderDateOverrides();
+      renderAdminMenu();
+    }
+  });
 }
 
 function checkAdminAuth() {
   var path = window.location.pathname || "";
   var isDashboard = path.indexOf("dashboard.html") > -1;
-  var loggedIn = (storageGet(SESSION_KEY) === "1");
+  var localLoggedIn = (storageGet(SESSION_KEY) === "1");
 
-  if (isDashboard) {
-    if (!loggedIn) {
-      window.location.href = "index.html";
-      return;
+  apiCall("GET", "../api/data.php?action=session", null, function (res, code) {
+    var authed = (code === 200 && res) ? !!res.authenticated : localLoggedIn;
+    if (isDashboard) {
+      if (!authed) { window.location.href = "index.html"; return; }
+      loadDashboardData();
+    } else if (authed) {
+      window.location.href = "dashboard.html";
     }
-    renderAdminForm();
-  } else if (loggedIn) {
-    window.location.href = "dashboard.html";
-  }
+  });
 }
 
-if (window.addEventListener) {
-  window.addEventListener("load", checkAdminAuth, false);
-} else if (window.attachEvent) {
-  window.attachEvent("onload", checkAdminAuth);
-} else {
-  window.onload = checkAdminAuth;
-}
+if (window.addEventListener) window.addEventListener("load", checkAdminAuth, false);
+else if (window.attachEvent) window.attachEvent("onload", checkAdminAuth);
+else window.onload = checkAdminAuth;

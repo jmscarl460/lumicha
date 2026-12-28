@@ -5,16 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lumicha Cafe - Store Hours</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&
+  <link rel="icon" href="images/logo.png" type="image/png" />
+  <meta property="og:title" content="Lumicha Cafe — Store Hours" />
+  <meta property="og:description" content="Weekly opening hours with Philippines &amp; Islamic (Hijri) holidays." />
+  <meta property="og:image" content="images/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
   <link rel="stylesheet" type="text/css" href="style.css" />
   <!--[if lt IE 9]>
   <script type="text/javascript">
-    document.createElement("header");
-    document.createElement("nav");
-    document.createElement("main");
-    document.createElement("section");
-    document.createElement("article");
-    document.createElement("footer");
+    document.createElement("header"); document.createElement("nav"); document.createElement("main");
+    document.createElement("section"); document.createElement("footer");
   </script>
   <![endif]-->
 </head>
@@ -32,25 +32,19 @@
     <div class="container">
       <h1>Store Hours</h1>
       <p class="subtitle">Weekly schedule with Philippines &amp; Islamic (Hijri) holidays</p>
+      <span id="liveOpenStatus" class="status-pill status-open">Checking hours...</span>
     </div>
   </header>
 
   <main class="container">
     <section class="page-section">
       <div class="card">
-        <table class="hours-table" id="hoursTable" cellspacing="0" cellpadding="0">
-          <tr><td><strong>Monday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
-          <tr><td><strong>Tuesday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
-          <tr><td><strong>Wednesday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
-          <tr><td><strong>Thursday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
-          <tr><td><strong>Friday</strong></td><td class="hours-time">2:00 PM - 8:30 PM</td></tr>
-          <tr><td><strong>Saturday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
-          <tr class="last"><td><strong>Sunday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
-        </table>
+        <table class="hours-table" id="hoursTable" cellspacing="0" cellpadding="0"></table>
         <div id="apiStatus" class="api-status">Loading holiday calendar...</div>
       </div>
       <div style="text-align:center;">
-        <a class="btn btn-primary" href="tel:09282793633">Call 0928 279 3633</a>
+        <a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&amp;query=Ground+Zero+Lilod+Madaya+Marawi+City" target="_blank">Open in Google Maps</a>
+        <a class="btn btn-outline" href="tel:09282793633">Call 0928 279 3633</a>
         <button type="button" class="btn btn-outline" id="copyBtn" onclick="copyNumber();">Copy Number</button>
       </div>
     </section>

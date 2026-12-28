@@ -4,17 +4,17 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumicha Cafe - Home</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&
+  <title>Lumicha Cafe - Your Daily Matcha Fix</title>
+  <link rel="icon" href="images/logo.png" type="image/png" />
+  <meta property="og:title" content="Lumicha Cafe — Matcha + Hojicha" />
+  <meta property="og:description" content="Hand-whisked matcha &amp; roasted hojicha at Ground Zero, Lilod Madaya, MC. Open for collab!" />
+  <meta property="og:image" content="images/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
   <link rel="stylesheet" type="text/css" href="style.css" />
   <!--[if lt IE 9]>
   <script type="text/javascript">
-    document.createElement("header");
-    document.createElement("nav");
-    document.createElement("main");
-    document.createElement("section");
-    document.createElement("article");
-    document.createElement("footer");
+    document.createElement("header"); document.createElement("nav"); document.createElement("main");
+    document.createElement("section"); document.createElement("article"); document.createElement("footer");
   </script>
   <![endif]-->
 </head>
@@ -37,11 +37,13 @@
       <h1>Lumicha Cafe</h1>
       <p class="subtitle">Your daily matcha fix &bull; Matcha + Hojicha</p>
       <div class="pills">
-        <span class="pill">Ground Zero, Lilod Madaya, MC</span>
+        <span id="liveOpenStatus" class="status-pill status-open">Checking hours...</span>
+        <a class="pill" style="text-decoration:none;" href="https://www.google.com/maps/search/?api=1&amp;query=Ground+Zero+Lilod+Madaya+Marawi+City" target="_blank">Ground Zero, Lilod Madaya, MC</a>
         <span class="pill">Open for Collab</span>
       </div>
       <div>
-        <a class="btn btn-primary" href="tel:09282793633">Call 0928 279 3633</a>
+        <a class="btn btn-primary" href="sms:09282793633?body=Hi%20Lumicha!%20I%27d%20like%20to%20order.">Order via SMS</a>
+        <a class="btn btn-outline" href="tel:09282793633">Call 0928 279 3633</a>
         <button type="button" class="btn btn-outline" id="copyBtn" onclick="copyNumber();">Copy Number</button>
       </div>
     </div>
@@ -54,22 +56,46 @@
         <div class="grid-col-3">
           <div class="card menu-item">
             <h3>Signature Menu</h3>
-            <p>Browse our hand-whisked Matcha and roasted Hojicha drinks.</p>
+            <p>Browse Matcha &amp; Hojicha drinks with prices, sizes, and quick SMS ordering.</p>
             <p style="margin-top:12px;"><a class="btn btn-outline" href="menu.html">View Menu</a></p>
           </div>
         </div>
         <div class="grid-col-3">
           <div class="card menu-item">
             <h3>Store Hours</h3>
-            <p>Daily schedule with holiday reminders and today highlighted.</p>
+            <p>Weekly hours with PH public holidays, Islamic (Hijri) calendar, and live status.</p>
             <p style="margin-top:12px;"><a class="btn btn-outline" href="hours.html">Check Hours</a></p>
           </div>
         </div>
         <div class="grid-col-3">
           <div class="card menu-item">
             <h3>Open for Collab</h3>
-            <p>Pop-ups, events, creators, or local brands—send us a message.</p>
+            <p>Pop-ups, events, creators, or local brands—send us an inquiry.</p>
             <p style="margin-top:12px;"><a class="btn btn-outline" href="collab.html">Collab With Us</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section" style="padding-top:0;">
+      <h2>Freshly Whisked</h2>
+      <div class="grid-row clearfix">
+        <div class="grid-col-3">
+          <div class="gallery-card">
+            <img src="images/logo.png" alt="Lumicha Matcha" />
+            <p style="font-size:13px;color:#5F7A2E;margin:8px 0 0;"><strong>Ceremonial Matcha</strong></p>
+          </div>
+        </div>
+        <div class="grid-col-3">
+          <div class="gallery-card">
+            <img src="images/logo.png" alt="Lumicha Hojicha" />
+            <p style="font-size:13px;color:#5F7A2E;margin:8px 0 0;"><strong>Roasted Hojicha</strong></p>
+          </div>
+        </div>
+        <div class="grid-col-3">
+          <div class="gallery-card">
+            <img src="images/logo.png" alt="Lumicha Pop-up" />
+            <p style="font-size:13px;color:#5F7A2E;margin:8px 0 0;"><strong>Events &amp; Pop-ups</strong></p>
           </div>
         </div>
       </div>
@@ -78,6 +104,12 @@
 
   <footer class="site-footer">
     Lumicha Cafe &bull; Ground Zero, Lilod Madaya, MC &bull; 0928 279 3633
+    <div class="social-links">
+      <a href="https://www.instagram.com/" target="_blank">Instagram</a>
+      <a href="https://www.tiktok.com/" target="_blank">TikTok</a>
+      <a href="https://www.facebook.com/" target="_blank">Facebook</a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Ground+Zero+Lilod+Madaya+Marawi+City" target="_blank">Directions</a>
+    </div>
   </footer>
 
   <script type="text/javascript" src="script.js"></script>

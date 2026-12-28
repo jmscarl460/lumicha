@@ -5,17 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lumicha Cafe - Admin Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
   <link rel="stylesheet" type="text/css" href="admin.css" />
-  <!--[if lt IE 9]>
-  <script type="text/javascript">
-    document.createElement("header");
-    document.createElement("nav");
-    document.createElement("main");
-    document.createElement("section");
-    document.createElement("footer");
-  </script>
-  <![endif]-->
 </head>
 <body>
   <nav class="admin-nav">
@@ -23,7 +14,7 @@
       <a href="dashboard.html" class="admin-brand">Lumicha Admin</a>
       <div class="admin-links">
         <a href="../hours.html">Preview Hours</a>
-        <a href="../index.html">Public Site</a>
+        <a href="../menu.html">Preview Menu</a>
         <button type="button" onclick="adminLogout();">Log Out</button>
       </div>
     </div>
@@ -31,30 +22,69 @@
 
   <header class="admin-header">
     <div class="container">
-      <h1>Store Hours Manager</h1>
-      <p>Set opening times, closing times, closed days, or holiday notes</p>
+      <h1>Admin Dashboard</h1>
+      <p>Manage weekly hours, date overrides, and menu items</p>
     </div>
   </header>
 
   <main class="container">
+    <div id="adminStatus" class="status-msg" style="margin-bottom:16px;"></div>
+
     <div class="card">
       <h2>Weekly Hours Override</h2>
       <form onsubmit="return saveAdminHours(event);">
         <div id="adminDaysContainer"></div>
         <div style="margin-top:16px;">
-          <button type="submit" class="btn btn-primary">Save Hours</button>
-          <button type="button" class="btn btn-outline" onclick="resetAdminHours();">Reset to Default</button>
+          <button type="submit" class="btn btn-primary">Save Weekly Hours</button>
         </div>
-        <div id="adminStatus" class="status-msg"></div>
       </form>
-      <p class="admin-note">Updates are stored in this browser under <code>lumicha_hours_overrides</code> (with cookie fallback for older browsers).</p>
+    </div>
+
+    <div class="card">
+      <h2>Date-Specific Holiday Override</h2>
+      <form id="ovForm" onsubmit="return addDateOverride(event);">
+        <div class="clearfix">
+          <div class="admin-grid-cell"><input type="text" id="ovDate" class="form-input" placeholder="YYYY-MM-DD" required /></div>
+          <div class="admin-grid-cell"><input type="text" id="ovOpen" class="form-input" placeholder="Open (12:30 PM)" /></div>
+          <div class="admin-grid-cell"><input type="text" id="ovClose" class="form-input" placeholder="Close (8:30 PM)" /></div>
+          <div class="admin-grid-cell"><label style="font-size:13px;"><input type="checkbox" id="ovClosed" /> Closed</label></div>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <input type="text" id="ovNote" class="form-input" placeholder="Note (e.g. Eid'l Fitr special hours)" />
+        </div>
+        <button type="submit" class="btn btn-primary">Add Date Override</button>
+      </form>
+      <div id="dateOverridesList" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Menu Editor &amp; Sold Out Toggle</h2>
+      <div id="adminMenuList" style="margin-bottom:18px;"></div>
+      <h2 style="font-size:16px;">Add New Drink</h2>
+      <form id="menuForm" onsubmit="return addMenuItem(event);">
+        <div class="clearfix">
+          <div class="admin-grid-cell-wide"><input type="text" id="mName" class="form-input" placeholder="Drink Name" required /></div>
+          <div class="admin-grid-cell"><input type="number" id="mPrice" class="form-input" placeholder="Price (PHP)" required /></div>
+          <div class="admin-grid-cell">
+            <select id="mCat" class="form-input">
+              <option value="matcha">Matcha</option>
+              <option value="hojicha">Hojicha</option>
+            </select>
+          </div>
+        </div>
+        <div class="clearfix" style="margin-top:8px;">
+          <div class="admin-grid-cell-wide"><input type="text" id="mSizes" class="form-input" placeholder="Sizes (e.g. 12oz / 16oz +P25)" /></div>
+          <div class="admin-grid-cell-wide"><input type="text" id="mAddons" class="form-input" placeholder="Add-ons (e.g. Oat milk +P30)" /></div>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <input type="text" id="mDesc" class="form-input" placeholder="Short description" />
+        </div>
+        <button type="submit" class="btn btn-primary">Add Drink</button>
+      </form>
     </div>
   </main>
 
-  <footer class="admin-footer">
-    Lumicha Cafe Admin System
-  </footer>
-
+  <footer class="admin-footer">Lumicha Cafe Admin System</footer>
   <script type="text/javascript" src="admin.js"></script>
 </body>
 </html>

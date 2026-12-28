@@ -503,3 +503,99 @@ html, body, h1, h2, h3, p, a, button, input, textarea, select, td, th {
 html, body, h1, h2, h3, h4, h5, h6, p, a, span, div, button, input, textarea, select, label, td, th, li, text {
   font-family: "Inter";
 }
+
+/* Open Now / Closed Live Badge */
+.status-pill {
+  display: inline-block;
+  padding: 5px 14px;
+  margin: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  -webkit-border-radius: 20px;
+  -moz-border-radius: 20px;
+  border-radius: 20px;
+}
+.status-open {
+  background-color: #E2F0E8;
+  color: #124E2A;
+  border: 1px solid #9EC5AD;
+}
+.status-closed-now {
+  background-color: #F4D7D7;
+  color: #8A1F1F;
+  border: 1px solid #E0B2B2;
+}
+
+/* Menu Prices, Add-ons & Sold Out */
+.menu-price {
+  float: right;
+  font-weight: 700;
+  color: #124E2A;
+  font-size: 16px;
+}
+.menu-meta {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #5F7A2E;
+}
+.menu-soldout {
+  opacity: 0.6;
+}
+.soldout-tag {
+  display: inline-block;
+  background-color: #F4D7D7;
+  color: #8A1F1F;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  margin-left: 6px;
+  -webkit-border-radius: 12px;
+  -moz-border-radius: 12px;
+  border-radius: 12px;
+}
+.quick-order-btn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background-color: #5F7A2E;
+  text-decoration: none;
+  -webkit-border-radius: 16px;
+  -moz-border-radius: 16px;
+  border-radius: 16px;
+}
+.quick-order-btn:hover { background-color: #496022; }
+
+/* Photo Gallery & Social Links */
+.gallery-card {
+  background-color: #F3E5D8;
+  border: 1px solid #E6DACB;
+  text-align: center;
+  padding: 28px 16px;
+  margin-bottom: 18px;
+  -webkit-border-radius: 12px;
+  -moz-border-radius: 12px;
+  border-radius: 12px;
+}
+.gallery-card img {
+  max-width: 100%;
+  height: auto;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  border-radius: 8px;
+}
+.social-links {
+  margin-top: 10px;
+}
+.social-links a {
+  display: inline-block;
+  margin: 0 8px;
+  color: #124E2A;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}
+.social-links a:hover { text-decoration: underline; }

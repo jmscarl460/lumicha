@@ -1,44 +1,54 @@
-/* Lumicha Cafe - ES3/ES5 Legacy Compatible JS (IE 5.0-11, Old Safari, etc.)
- * Includes:
- * - Weekly Public Holidays API (Nager.Date - PH)
- * - Islamic (Hijri) Calendar & Holidays API (Aladhan)
- * - Admin Portal Overrides (localStorage + cookie fallback)
- */
+/* Lumicha Cafe - Legacy Cross-Browser JS (IE 5.0-11, Old Safari, Modern) */
 
-var ADMIN_PIN = "lumicha2026";
 var STORAGE_KEY = "lumicha_hours_overrides";
-var SESSION_KEY = "lumicha_admin_logged_in";
+var STORE_CACHE_KEY = "lumicha_store_data";
+var HOLIDAY_CACHE_PREFIX = "lumicha_hol_cache_";
+var CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+var PHONE_NUMBER = "09282793633";
 
-var DEFAULT_SCHEDULE = [
-  { day: 1, name: "Monday",    open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 2, name: "Tuesday",   open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 3, name: "Wednesday", open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 4, name: "Thursday",  open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 5, name: "Friday",    open: "2:00 PM",  close: "8:30 PM", closed: false, note: "" },
-  { day: 6, name: "Saturday",  open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
-  { day: 0, name: "Sunday",    open: "12:30 PM", close: "8:30 PM", closed: false, note: "" }
-];
+var DEFAULT_STORE = {
+  hours: [
+    { day: 1, name: "Monday",    open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 2, name: "Tuesday",   open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 3, name: "Wednesday", open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 4, name: "Thursday",  open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 5, name: "Friday",    open: "2:00 PM",  close: "8:30 PM", closed: false, note: "" },
+    { day: 6, name: "Saturday",  open: "12:30 PM", close: "8:30 PM", closed: false, note: "" },
+    { day: 0, name: "Sunday",    open: "12:30 PM", close: "8:30 PM", closed: false, note: "" }
+  ],
+  dateOverrides: [
+    { date: "2026-12-30", open: "12:30 PM", close: "8:30 PM", closed: false, note: "Rizal Day - Hours might differ" },
+    { date: "2026-12-31", open: "12:30 PM", close: "8:30 PM", closed: false, note: "New Year's Eve - Hours might differ" },
+    { date: "2027-01-01", open: "2:00 PM",  close: "8:30 PM", closed: false, note: "New Year's Day - Hours might differ" }
+  ],
+  menu: [
+    { id: "m1", cat: "matcha",  name: "Signature Matcha Latte", desc: "Hand-whisked ceremonial matcha poured over chilled creamy milk.", price: 140, sizes: "12oz / 16oz (+P25)", addons: "Oat milk +P30, Extra shot +P40", soldOut: false },
+    { id: "m2", cat: "matcha",  name: "Iced Usucha",            desc: "Clean, bright, and refreshing pure whisked matcha over ice.",    price: 120, sizes: "12oz / 16oz (+P20)", addons: "Sweetener free, Extra shot +P40", soldOut: false },
+    { id: "m3", cat: "matcha",  name: "Matcha Cream Cloud",     desc: "Silky sweet cream crown floating on rich green tea.",            price: 155, sizes: "12oz / 16oz (+P25)", addons: "Oat milk +P30, Sea salt cream +P25", soldOut: false },
+    { id: "h1", cat: "hojicha", name: "Roasted Hojicha Latte",  desc: "Toasty, nutty Japanese roasted green tea with velvety milk.",    price: 140, sizes: "12oz / 16oz (+P25)", addons: "Oat milk +P30, Brown sugar +P15", soldOut: false },
+    { id: "h2", cat: "hojicha", name: "Iced Hojicha",           desc: "Low-caffeine, smooth roasted aroma served crisp over ice.",      price: 115, sizes: "12oz / 16oz (+P20)", addons: "Honey +P15", soldOut: false },
+    { id: "h3", cat: "hojicha", name: "Hojicha Sea Salt Cream", "desc": "Caramel-like roasted tea topped with light savory cream.",       price: 155, sizes: "12oz / 16oz (+P25)", addons: "Oat milk +P30, Extra cream +P25", soldOut: false }
+  ]
+};
 
-var DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+var currentStore = DEFAULT_STORE;
+var currentMenuCat = "all";
+var weekHolidayMap = {};
+var weekHijriMap = {};
 
-/* ---------- Class Helpers ---------- */
 function hasClass(el, cls) {
   if (!el || !el.className) return false;
   return (" " + el.className + " ").indexOf(" " + cls + " ") > -1;
 }
-
 function addClass(el, cls) {
   if (!el || hasClass(el, cls)) return;
   el.className = (el.className ? el.className + " " : "") + cls;
 }
-
 function removeClass(el, cls) {
   if (!el || !el.className) return;
-  var parts = (" " + el.className + " ").replace(" " + cls + " ", " ");
-  el.className = parts.replace(/^\s+|\s+$/g, "");
+  el.className = (" " + el.className + " ").replace(" " + cls + " ", " ").replace(/^\s+|\s+$/g, "");
 }
 
-/* ---------- Safe JSON Parse (IE 5-7 fallback) ---------- */
 function safeParseJSON(str) {
   if (!str) return null;
   if (window.JSON && window.JSON.parse) {
@@ -46,56 +56,32 @@ function safeParseJSON(str) {
   }
   try { return eval("(" + str + ")"); } catch (e2) { return null; }
 }
-
 function safeStringifyJSON(obj) {
-  if (window.JSON && window.JSON.stringify) {
-    return window.JSON.stringify(obj);
-  }
-  var out = [];
-  var k, v;
+  if (window.JSON && window.JSON.stringify) return window.JSON.stringify(obj);
+  var out = [], k;
   if (obj instanceof Array) {
-    for (k = 0; k < obj.length; k++) {
-      out.push(safeStringifyJSON(obj[k]));
-    }
+    for (k = 0; k < obj.length; k++) out.push(safeStringifyJSON(obj[k]));
     return "[" + out.join(",") + "]";
   }
   if (typeof obj === "object" && obj !== null) {
     for (k in obj) {
-      if (obj.hasOwnProperty(k)) {
-        out.push('"' + k + '":' + safeStringifyJSON(obj[k]));
-      }
+      if (obj.hasOwnProperty(k)) out.push('"' + k + '":' + safeStringifyJSON(obj[k]));
     }
     return "{" + out.join(",") + "}";
   }
-  if (typeof obj === "string") {
-    return '"' + obj.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
-  }
+  if (typeof obj === "string") return '"' + obj.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
   return String(obj);
 }
 
-/* ---------- Storage Helpers (localStorage + Cookie Fallback) ---------- */
 function storageSet(key, val) {
-  try {
-    if (window.localStorage) {
-      window.localStorage.setItem(key, val);
-      return;
-    }
-  } catch (e) {}
+  try { if (window.localStorage) { window.localStorage.setItem(key, val); return; } } catch (e) {}
   var d = new Date();
   d.setTime(d.getTime() + (365 * 24 * 60 * 60 * 1000));
   document.cookie = key + "=" + encodeURIComponent(val) + "; expires=" + d.toUTCString() + "; path=/";
 }
-
 function storageGet(key) {
-  try {
-    if (window.localStorage) {
-      var v = window.localStorage.getItem(key);
-      if (v !== null) return v;
-    }
-  } catch (e) {}
-  var nameEQ = key + "=";
-  var ca = document.cookie.split(";");
-  var i, c;
+  try { if (window.localStorage) { var v = window.localStorage.getItem(key); if (v !== null) return v; } } catch (e) {}
+  var nameEQ = key + "=", ca = document.cookie.split(";"), i, c;
   for (i = 0; i < ca.length; i++) {
     c = ca[i];
     while (c.charAt(0) === " ") c = c.substring(1, c.length);
@@ -104,458 +90,335 @@ function storageGet(key) {
   return null;
 }
 
-function storageRemove(key) {
-  try {
-    if (window.localStorage) {
-      window.localStorage.removeItem(key);
-    }
-  } catch (e) {}
-  document.cookie = key + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
-}
-
-function loadSavedSchedule() {
-  var raw = storageGet(STORAGE_KEY);
-  var parsed = safeParseJSON(raw);
-  if (parsed && parsed.length === 7) return parsed;
-  return DEFAULT_SCHEDULE;
-}
-
-/* ---------- Legacy XHR Helper (IE 5.0-11 + Old Safari + Modern) ---------- */
 function createXHR() {
-  if (window.XMLHttpRequest) {
-    return new XMLHttpRequest();
-  }
+  if (window.XMLHttpRequest) return new XMLHttpRequest();
   if (window.ActiveXObject) {
     try { return new ActiveXObject("Msxml2.XMLHTTP"); } catch (e) {}
     try { return new ActiveXObject("Microsoft.XMLHTTP"); } catch (e2) {}
   }
   return null;
 }
-
-function httpGetJSON(url, callback) {
+function httpRequest(method, url, payload, callback) {
   var xhr = createXHR();
-  if (!xhr) {
-    callback(null);
-    return;
-  }
+  if (!xhr) { callback(null, 0); return; }
   xhr.onreadystatechange = function () {
     if (xhr.readyState === 4) {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        callback(safeParseJSON(xhr.responseText));
-      } else {
-        callback(null);
-      }
+      var data = (xhr.status >= 200 && xhr.status < 300) ? safeParseJSON(xhr.responseText) : null;
+      callback(data, xhr.status);
     }
   };
   try {
-    xhr.open("GET", url, true);
-    xhr.send(null);
-  } catch (e) {
-    callback(null);
-  }
+    xhr.open(method, url, true);
+    if (method === "POST") xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.send(payload ? safeStringifyJSON(payload) : null);
+  } catch (e) { callback(null, 0); }
 }
 
-/* ---------- Date Helpers ---------- */
-function pad2(n) {
-  return n < 10 ? "0" + n : String(n);
-}
-
-function getCurrentWeekDates() {
-  var now = new Date();
-  var day = now.getDay();
-  var diffToMonday = (day === 0 ? -6 : 1 - day);
-  var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
-  var dates = [];
-  var i;
-  for (i = 0; i < 7; i++) {
-    dates.push(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i));
-  }
-  return dates;
-}
-
-function formatYMD(d) {
-  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-}
-
-function formatDMY(d) {
-  return pad2(d.getDate()) + "-" + pad2(d.getMonth() + 1) + "-" + d.getFullYear();
-}
-
+function pad2(n) { return n < 10 ? "0" + n : String(n); }
+function formatYMD(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function formatDMY(d) { return pad2(d.getDate()) + "-" + pad2(d.getMonth() + 1) + "-" + d.getFullYear(); }
 function formatShortDate(d) {
   var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   return months[d.getMonth()] + " " + d.getDate();
 }
+function getCurrentWeekDates() {
+  var now = new Date();
+  var day = now.getDay();
+  var diff = (day === 0 ? -6 : 1 - day);
+  var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+  var arr = [], i;
+  for (i = 0; i < 7; i++) arr.push(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
+  return arr;
+}
 
-/* ---------- Weekly Store Hours + Public & Islamic Holidays ---------- */
-var weekHolidayMap = {};
-var weekHijriMap = {};
+function parseMinutes(str) {
+  if (!str) return -1;
+  var m = str.replace(/^\s+|\s+$/g, "").match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i);
+  if (!m) return -1;
+  var hr = parseInt(m[1], 10);
+  var min = m[2] ? parseInt(m[2], 10) : 0;
+  var ampm = m[3].toUpperCase();
+  if (ampm === "PM" && hr < 12) hr += 12;
+  if (ampm === "AM" && hr === 12) hr = 0;
+  return hr * 60 + min;
+}
+
+function getEffectiveHoursForDate(dObj) {
+  var ymd = formatYMD(dObj);
+  var overrides = currentStore.dateOverrides || [];
+  var i;
+  for (i = 0; i < overrides.length; i++) {
+    if (overrides[i].date === ymd) {
+      return {
+        open: overrides[i].open,
+        close: overrides[i].close,
+        closed: !!overrides[i].closed,
+        note: overrides[i].note || "",
+        isOverride: true
+      };
+    }
+  }
+  var dayNum = dObj.getDay();
+  var hours = currentStore.hours || DEFAULT_STORE.hours;
+  for (i = 0; i < hours.length; i++) {
+    if (hours[i].day === dayNum) {
+      return {
+        open: hours[i].open,
+        close: hours[i].close,
+        closed: !!hours[i].closed,
+        note: hours[i].note || "",
+        isOverride: false
+      };
+    }
+  }
+  return { open: "12:30 PM", close: "8:30 PM", closed: false, note: "", isOverride: false };
+}
+
+function renderOpenStatusBadge() {
+  var el = document.getElementById("liveOpenStatus");
+  if (!el) return;
+  var now = new Date();
+  var eff = getEffectiveHoursForDate(now);
+  if (eff.closed) {
+    el.className = "status-pill status-closed-now";
+    el.innerHTML = "Closed Today" + (eff.note ? " &bull; " + eff.note : "");
+    return;
+  }
+  var nowMin = now.getHours() * 60 + now.getMinutes();
+  var openMin = parseMinutes(eff.open);
+  var closeMin = parseMinutes(eff.close);
+  if (openMin > -1 && closeMin > -1 && nowMin >= openMin && nowMin < closeMin) {
+    el.className = "status-pill status-open";
+    el.innerHTML = "Open Now &bull; Until " + eff.close;
+  } else {
+    el.className = "status-pill status-closed-now";
+    el.innerHTML = "Closed Now &bull; Opens " + eff.open;
+  }
+}
 
 function renderHoursTable() {
   var table = document.getElementById("hoursTable");
   if (!table) return;
-
-  var schedule = loadSavedSchedule();
   var weekDates = getCurrentWeekDates();
   var todayYMD = formatYMD(new Date());
-  var html = "";
-  var i, item, dObj, ymd, isToday, rowClass, pubHoliday, hijriInfo, badges, timeCell;
+  var dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var html = "", i, dObj, ymd, eff, isToday, rowClass, pubHol, hijri, badges, timeCell;
 
-  for (i = 0; i < schedule.length; i++) {
-    item = schedule[i];
+  for (i = 0; i < weekDates.length; i++) {
     dObj = weekDates[i];
     ymd = formatYMD(dObj);
+    eff = getEffectiveHoursForDate(dObj);
     isToday = (ymd === todayYMD);
 
     rowClass = "";
     if (isToday) rowClass += "today";
-    if (i === schedule.length - 1) rowClass += (rowClass ? " " : "") + "last";
+    if (i === weekDates.length - 1) rowClass += (rowClass ? " " : "") + "last";
 
-    pubHoliday = weekHolidayMap[ymd] || "";
-    hijriInfo = weekHijriMap[ymd] || null;
+    pubHol = weekHolidayMap[ymd] || "";
+    hijri = weekHijriMap[ymd] || null;
 
     badges = "";
-    if (isToday) {
-      badges += '<span class="badge badge-today">Today</span>';
+    if (isToday) badges += '<span class="badge badge-today">Today</span>';
+    if (pubHol) badges += '<span class="badge">' + pubHol + "</span>";
+    if (hijri && hijri.holidays && hijri.holidays.length > 0) {
+      badges += '<span class="badge badge-islamic">' + hijri.holidays.join(", ") + "</span>";
     }
-    if (pubHoliday) {
-      badges += '<span class="badge">' + pubHoliday + "</span>";
-    }
-    if (hijriInfo && hijriInfo.holidays && hijriInfo.holidays.length > 0) {
-      badges += '<span class="badge badge-islamic">' + hijriInfo.holidays.join(", ") + "</span>";
-    }
-    if (item.closed) {
-      badges += '<span class="badge badge-closed">Closed</span>';
-    }
+    if (eff.isOverride) badges += '<span class="badge">Special Hours</span>';
+    if (eff.closed) badges += '<span class="badge badge-closed">Closed</span>';
 
-    timeCell = item.closed ? "Closed" : (item.open + " - " + item.close);
-    if (item.note) {
-      timeCell += '<span class="note-small">' + item.note + "</span>";
-    } else if (pubHoliday || (hijriInfo && hijriInfo.holidays && hijriInfo.holidays.length > 0)) {
+    timeCell = eff.closed ? "Closed" : (eff.open + " - " + eff.close);
+    if (eff.note) timeCell += '<span class="note-small">' + eff.note + "</span>";
+    else if (pubHol || (hijri && hijri.holidays && hijri.holidays.length > 0)) {
       timeCell += '<span class="note-small">Holiday - hours might differ</span>';
     }
 
     html += "<tr" + (rowClass ? ' class="' + rowClass + '"' : "") + ">";
-    html += "<td><strong>" + item.name + "</strong> <span style=\"color:#666B60;font-size:12px;\">(" + formatShortDate(dObj) + ")</span>" + badges;
-    if (hijriInfo && hijriInfo.label) {
-      html += '<span class="hijri-line">Islamic: ' + hijriInfo.label + "</span>";
-    }
-    html += "</td>";
-    html += '<td class="hours-time">' + timeCell + "</td></tr>";
+    html += "<td><strong>" + dayNames[dObj.getDay()] + '</strong> <span style="color:#666B60;font-size:12px;">(' + formatShortDate(dObj) + ")</span>" + badges;
+    if (hijri && hijri.label) html += '<span class="hijri-line">Islamic: ' + hijri.label + "</span>";
+    html += '</td><td class="hours-time">' + timeCell + "</td></tr>";
   }
-
   table.innerHTML = html;
 }
 
+function renderMenuGrid() {
+  var grid = document.getElementById("menuGrid");
+  if (!grid) return;
+  var items = currentStore.menu || DEFAULT_STORE.menu;
+  var html = "", i, it, smsBody;
+  for (i = 0; i < items.length; i++) {
+    it = items[i];
+    if (currentMenuCat !== "all" && it.cat !== currentMenuCat) continue;
+    smsBody = encodeURIComponent("Hi Lumicha! I'd like to order: " + it.name);
+    html += '<div class="grid-col-3 menu-col" data-cat="' + it.cat + '">';
+    html += '<div class="card menu-item' + (it.soldOut ? " menu-soldout" : "") + '">';
+    html += '<div class="clearfix"><span class="menu-price">P' + it.price + "</span>";
+    html += "<h3>" + it.name + (it.soldOut ? '<span class="soldout-tag">Sold Out</span>' : "") + "</h3></div>";
+    html += "<p>" + it.desc + "</p>";
+    if (it.sizes) html += '<span class="menu-meta"><strong>Sizes:</strong> ' + it.sizes + "</span>";
+    if (it.addons) html += '<span class="menu-meta"><strong>Add-ons:</strong> ' + it.addons + "</span>";
+    if (!it.soldOut) {
+      html += '<a class="quick-order-btn" href="sms:' + PHONE_NUMBER + '?body=' + smsBody + '">Order via SMS</a>';
+    }
+    html += "</div></div>";
+  }
+  grid.innerHTML = html || '<p style="text-align:center;color:#666B60;">No drinks available in this category.</p>';
+}
+
+function filterMenu(cat, btn) {
+  currentMenuCat = cat;
+  var tabsWrap = document.getElementById("menuTabs");
+  if (tabsWrap) {
+    var tabs = tabsWrap.getElementsByTagName("button"), t;
+    for (t = 0; t < tabs.length; t++) removeClass(tabs[t], "active");
+  }
+  if (btn) addClass(btn, "active");
+  renderMenuGrid();
+}
+
+function cachedGetJSON(cacheKey, url, callback) {
+  var raw = storageGet(HOLIDAY_CACHE_PREFIX + cacheKey);
+  var cached = safeParseJSON(raw);
+  var now = new Date().getTime();
+  if (cached && cached.ts && (now - cached.ts) < CACHE_TTL_MS && cached.data) {
+    callback(cached.data);
+    return;
+  }
+  httpRequest("GET", url, null, function (data) {
+    if (data) {
+      storageSet(HOLIDAY_CACHE_PREFIX + cacheKey, safeStringifyJSON({ ts: now, data: data }));
+      callback(data);
+    } else if (cached && cached.data) {
+      callback(cached.data);
+    } else {
+      callback(null);
+    }
+  });
+}
+
 function fetchWeeklyHolidays() {
-  var table = document.getElementById("hoursTable");
-  if (!table) return;
-
+  if (!document.getElementById("hoursTable")) return;
   var statusEl = document.getElementById("apiStatus");
-  var weekDates = getCurrentWeekDates();
-  var yearsChecked = {};
-  var i, yr;
+  var weekDates = getCurrentWeekDates(), yearsChecked = {}, i, yr;
+  if (statusEl) statusEl.innerHTML = "Loading public &amp; Islamic holidays (cached 24h)...";
 
-  if (statusEl) statusEl.innerHTML = "Loading public &amp; Islamic holidays for this week...";
-
-  /* 1. Fetch Philippines Public Holidays from Nager.Date */
   for (i = 0; i < weekDates.length; i++) {
     yr = weekDates[i].getFullYear();
     if (!yearsChecked[yr]) {
       yearsChecked[yr] = true;
-      (function (year) {
-        httpGetJSON("https://date.nager.at/api/v3/PublicHolidays/" + year + "/PH", function (data) {
-          if (data && data.length) {
-            var j, entry;
-            for (j = 0; j < data.length; j++) {
-              entry = data[j];
-              if (entry.date) {
-                weekHolidayMap[entry.date] = entry.localName || entry.name || "Holiday";
-              }
-            }
-            renderHoursTable();
+      cachedGetJSON("ph_" + yr, "https://date.nager.at/api/v3/PublicHolidays/" + yr + "/PH", function (data) {
+        if (data && data.length) {
+          var j;
+          for (j = 0; j < data.length; j++) {
+            if (data[j].date) weekHolidayMap[data[j].date] = data[j].localName || data[j].name || "Holiday";
           }
-        });
-      })(yr);
+          renderHoursTable();
+        }
+      });
     }
   }
 
-  /* 2. Fetch Islamic (Hijri) Dates & Holidays from Aladhan API for each day of the week */
-  var completed = 0;
+  var done = 0;
   for (i = 0; i < weekDates.length; i++) {
     (function (dObj) {
-      var ymd = formatYMD(dObj);
-      var dmy = formatDMY(dObj);
-      httpGetJSON("https://api.aladhan.com/v1/gToH/" + dmy, function (res) {
-        completed++;
+      var ymd = formatYMD(dObj), dmy = formatDMY(dObj);
+      cachedGetJSON("hijri_" + ymd, "https://api.aladhan.com/v1/gToH/" + dmy, function (res) {
+        done++;
         if (res && res.data && res.data.hijri) {
           var h = res.data.hijri;
-          var monthName = (h.month && h.month.en) ? h.month.en : "";
-          weekHijriMap[ymd] = {
-            label: h.day + " " + monthName + " " + h.year + " AH",
-            holidays: h.holidays || []
-          };
+          weekHijriMap[ymd] = { label: h.day + " " + ((h.month && h.month.en) || "") + " " + h.year + " AH", holidays: h.holidays || [] };
           renderHoursTable();
         }
-        if (completed >= 7 && statusEl) {
-          statusEl.innerHTML = "Showing this week's PH public holidays &amp; Islamic (Hijri) calendar.";
-        }
+        if (done >= 7 && statusEl) statusEl.innerHTML = "Showing PH public holidays &amp; Islamic (Hijri) calendar (24h cached).";
       });
     })(weekDates[i]);
   }
 }
 
-/* ---------- Menu Filter ---------- */
-function filterMenu(cat, btn) {
-  var grid = document.getElementById("menuGrid");
-  if (!grid) return;
-
-  var tabsWrap = document.getElementById("menuTabs");
-  if (tabsWrap) {
-    var tabs = tabsWrap.getElementsByTagName("button");
-    var t;
-    for (t = 0; t < tabs.length; t++) {
-      removeClass(tabs[t], "active");
-    }
+function loadStoreData() {
+  var cached = safeParseJSON(storageGet(STORE_CACHE_KEY));
+  if (cached && cached.hours && cached.menu) {
+    currentStore = cached;
+  } else {
+    var legacyHours = safeParseJSON(storageGet(STORAGE_KEY));
+    if (legacyHours && legacyHours.length === 7) currentStore.hours = legacyHours;
   }
-  if (btn) addClass(btn, "active");
+  renderOpenStatusBadge();
+  renderHoursTable();
+  renderMenuGrid();
 
-  var cols = grid.getElementsByTagName("div");
-  var i, el, itemCat;
-  for (i = 0; i < cols.length; i++) {
-    el = cols[i];
-    if (hasClass(el, "menu-col")) {
-      itemCat = el.getAttribute("data-cat");
-      el.style.display = (cat === "all" || itemCat === cat) ? "block" : "none";
+  httpRequest("GET", "api/data.php", null, function (data) {
+    if (data && data.hours && data.menu) {
+      currentStore = data;
+      storageSet(STORE_CACHE_KEY, safeStringifyJSON(data));
+      renderOpenStatusBadge();
+      renderHoursTable();
+      renderMenuGrid();
     }
-  }
+  });
 }
 
-/* ---------- Copy Phone Number ---------- */
 function copyNumber() {
-  var phone = "09282793633";
-  var btn = document.getElementById("copyBtn");
-  var copied = false;
-
+  var btn = document.getElementById("copyBtn"), copied = false;
   if (window.clipboardData && window.clipboardData.setData) {
-    try {
-      window.clipboardData.setData("Text", phone);
-      copied = true;
-    } catch (e) {}
+    try { window.clipboardData.setData("Text", PHONE_NUMBER); copied = true; } catch (e) {}
   }
-
   if (!copied && document.execCommand) {
     try {
       var temp = document.createElement("textarea");
-      temp.value = phone;
-      temp.style.position = "fixed";
-      temp.style.left = "-9999px";
-      document.body.appendChild(temp);
-      temp.select();
+      temp.value = PHONE_NUMBER; temp.style.position = "fixed"; temp.style.left = "-9999px";
+      document.body.appendChild(temp); temp.select();
       if (temp.setSelectionRange) temp.setSelectionRange(0, 9999);
       copied = document.execCommand("copy");
       document.body.removeChild(temp);
     } catch (e2) {}
   }
-
-  if (!copied) {
-    window.prompt("Copy phone number:", phone);
-    return;
-  }
-
+  if (!copied) { window.prompt("Copy phone number:", PHONE_NUMBER); return; }
   if (btn) {
-    var oldText = btn.innerHTML;
-    btn.innerHTML = "Copied!";
+    var oldText = btn.innerHTML; btn.innerHTML = "Copied!";
     window.setTimeout(function () { btn.innerHTML = oldText; }, 1800);
   }
 }
 
-/* ---------- Collab Form ---------- */
 function submitCollab(e) {
   if (e && e.preventDefault) e.preventDefault();
   else if (window.event) window.event.returnValue = false;
 
-  var status = document.getElementById("collabStatus");
-  if (status) status.style.display = "block";
   var form = document.getElementById("collabForm");
-  if (form && form.reset) form.reset();
-  return false;
-}
+  var status = document.getElementById("collabStatus");
+  if (!form) return false;
 
-/* ---------- Admin Portal Logic ---------- */
-function initAdminPortal() {
-  var loginBox = document.getElementById("adminLoginBox");
-  var panelBox = document.getElementById("adminPanelBox");
-  if (!loginBox || !panelBox) return;
+  var payload = {
+    name: form.name.value,
+    contact: form.contact.value,
+    message: form.message.value
+  };
 
-  if (storageGet(SESSION_KEY) === "1") {
-    loginBox.style.display = "none";
-    panelBox.style.display = "block";
-    renderAdminForm();
-  } else {
-    loginBox.style.display = "block";
-    panelBox.style.display = "none";
-  }
-}
+  if (status) { status.style.display = "block"; status.innerHTML = "Sending inquiry..."; }
 
-function adminLogin(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  else if (window.event) window.event.returnValue = false;
-
-  var pinInput = document.getElementById("adminPin");
-  var errBox = document.getElementById("loginError");
-  var entered = pinInput ? pinInput.value : "";
-
-  if (entered === ADMIN_PIN) {
-    storageSet(SESSION_KEY, "1");
-    if (errBox) errBox.style.display = "none";
-    initAdminPortal();
-  } else {
-    if (errBox) {
-      errBox.innerHTML = "Incorrect PIN. Try again.";
-      errBox.style.display = "block";
+  httpRequest("POST", "api/collab.php", payload, function (res, code) {
+    if (res && res.ok) {
+      if (status) status.innerHTML = "Inquiry sent! We'll reach out soon.";
+      form.reset();
+    } else if (code === 0 || code === 404 || code === 405) {
+      var sms = "sms:" + PHONE_NUMBER + "?body=" + encodeURIComponent("Collab from " + payload.name + " (" + payload.contact + "): " + payload.message);
+      if (status) status.innerHTML = 'No mail server detected. <a href="' + sms + '">Tap here to send via SMS</a> or call ' + PHONE_NUMBER + ".";
+    } else {
+      if (status) status.innerHTML = (res && res.error) ? res.error : "Could not send inquiry. Please call " + PHONE_NUMBER + ".";
     }
-  }
+  });
   return false;
 }
 
-function adminLogout() {
-  storageRemove(SESSION_KEY);
-  initAdminPortal();
-}
-
-function renderAdminForm() {
-  var container = document.getElementById("adminDaysContainer");
-  if (!container) return;
-
-  var schedule = loadSavedSchedule();
-  var html = "";
-  var i, item, rowCls, checked;
-
-  for (i = 0; i < schedule.length; i++) {
-    item = schedule[i];
-    rowCls = "admin-row clearfix" + (i === schedule.length - 1 ? " admin-row-last" : "");
-    checked = item.closed ? ' checked="checked"' : "";
-
-    html += '<div class="' + rowCls + '">';
-    html += '<span class="admin-label">' + item.name + ' <label style="font-weight:normal;color:#666B60;margin-left:10px;"><input type="checkbox" id="closed_' + i + '"' + checked + ' /> Closed</label></span>';
-    html += '<div class="admin-grid-cell"><input type="text" class="form-input" id="open_' + i + '" value="' + item.open + '" placeholder="Open (e.g. 12:30 PM)" /></div>';
-    html += '<div class="admin-grid-cell"><input type="text" class="form-input" id="close_' + i + '" value="' + item.close + '" placeholder="Close (e.g. 8:30 PM)" /></div>';
-    html += '<div class="admin-grid-cell-wide"><input type="text" class="form-input" id="note_' + i + '" value="' + (item.note || "") + '" placeholder="Custom note (e.g. Holiday hours)" /></div>';
-    html += "</div>";
-  }
-
-  container.innerHTML = html;
-}
-
-function saveAdminHours(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  else if (window.event) window.event.returnValue = false;
-
-  var schedule = loadSavedSchedule();
-  var updated = [];
-  var i, openEl, closeEl, noteEl, closedEl;
-
-  for (i = 0; i < schedule.length; i++) {
-    openEl = document.getElementById("open_" + i);
-    closeEl = document.getElementById("close_" + i);
-    noteEl = document.getElementById("note_" + i);
-    closedEl = document.getElementById("closed_" + i);
-
-    updated.push({
-      day: schedule[i].day,
-      name: schedule[i].name,
-      open: openEl ? openEl.value : schedule[i].open,
-      close: closeEl ? closeEl.value : schedule[i].close,
-      closed: closedEl ? !!closedEl.checked : false,
-      note: noteEl ? noteEl.value : ""
-    });
-  }
-
-  storageSet(STORAGE_KEY, safeStringifyJSON(updated));
-
-  var msg = document.getElementById("adminStatus");
-  if (msg) {
-    msg.innerHTML = "Hours saved! Open Store Hours to see the updated schedule.";
-    msg.style.display = "block";
-    window.setTimeout(function () { msg.style.display = "none"; }, 3500);
-  }
-  return false;
-}
-
-function resetAdminHours() {
-  storageRemove(STORAGE_KEY);
-  renderAdminForm();
-  var msg = document.getElementById("adminStatus");
-  if (msg) {
-    msg.innerHTML = "Reset to default Lumicha Cafe hours.";
-    msg.style.display = "block";
-    window.setTimeout(function () { msg.style.display = "none"; }, 3000);
-  }
-}
-
-/* ---------- Safe Onload ---------- */
 function addLoadEvent(fn) {
-  if (window.addEventListener) {
-    window.addEventListener("load", fn, false);
-  } else if (window.attachEvent) {
-    window.attachEvent("onload", fn);
-  } else {
+  if (window.addEventListener) window.addEventListener("load", fn, false);
+  else if (window.attachEvent) window.attachEvent("onload", fn);
+  else {
     var prev = window.onload;
-    window.onload = function () {
-      if (typeof prev === "function") prev();
-      fn();
-    };
+    window.onload = function () { if (typeof prev === "function") prev(); fn(); };
   }
 }
 
 addLoadEvent(function () {
-  renderHoursTable();
+  loadStoreData();
   fetchWeeklyHolidays();
-  initAdminPortal();
 });
-
-/* ---------- Multi-Page Admin Portal Support ---------- */
-function checkAdminAuth() {
-  var path = window.location.pathname || "";
-  var isDashboard = path.indexOf("dashboard.html") > -1;
-  var isLogin = path.indexOf("admin/index.html") > -1 || (path.indexOf("/admin/") > -1 && !isDashboard);
-  var loggedIn = (storageGet(SESSION_KEY) === "1");
-
-  if (isDashboard) {
-    if (!loggedIn) {
-      window.location.href = "index.html";
-      return;
-    }
-    renderAdminForm();
-  } else if (isLogin && loggedIn) {
-    window.location.href = "dashboard.html";
-  }
-}
-
-function adminLoginRedirect(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  else if (window.event) window.event.returnValue = false;
-
-  var pinInput = document.getElementById("adminPin");
-  var errBox = document.getElementById("loginError");
-  var entered = pinInput ? pinInput.value : "";
-
-  if (entered === ADMIN_PIN) {
-    storageSet(SESSION_KEY, "1");
-    if (errBox) errBox.style.display = "none";
-    window.location.href = "dashboard.html";
-  } else {
-    if (errBox) {
-      errBox.innerHTML = "Incorrect PIN. Try again.";
-      errBox.style.display = "block";
-    }
-  }
-  return false;
-}
-
-function adminLogoutRedirect() {
-  storageRemove(SESSION_KEY);
-  window.location.href = "index.html";
-}
-
-addLoadEvent(checkAdminAuth);

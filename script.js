@@ -513,3 +513,49 @@ addLoadEvent(function () {
   fetchWeeklyHolidays();
   initAdminPortal();
 });
+
+/* ---------- Multi-Page Admin Portal Support ---------- */
+function checkAdminAuth() {
+  var path = window.location.pathname || "";
+  var isDashboard = path.indexOf("dashboard.html") > -1;
+  var isLogin = path.indexOf("admin/index.html") > -1 || (path.indexOf("/admin/") > -1 && !isDashboard);
+  var loggedIn = (storageGet(SESSION_KEY) === "1");
+
+  if (isDashboard) {
+    if (!loggedIn) {
+      window.location.href = "index.html";
+      return;
+    }
+    renderAdminForm();
+  } else if (isLogin && loggedIn) {
+    window.location.href = "dashboard.html";
+  }
+}
+
+function adminLoginRedirect(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  else if (window.event) window.event.returnValue = false;
+
+  var pinInput = document.getElementById("adminPin");
+  var errBox = document.getElementById("loginError");
+  var entered = pinInput ? pinInput.value : "";
+
+  if (entered === ADMIN_PIN) {
+    storageSet(SESSION_KEY, "1");
+    if (errBox) errBox.style.display = "none";
+    window.location.href = "dashboard.html";
+  } else {
+    if (errBox) {
+      errBox.innerHTML = "Incorrect PIN. Try again.";
+      errBox.style.display = "block";
+    }
+  }
+  return false;
+}
+
+function adminLogoutRedirect() {
+  storageRemove(SESSION_KEY);
+  window.location.href = "index.html";
+}
+
+addLoadEvent(checkAdminAuth);

@@ -4,7 +4,7 @@ html, body {
   padding: 0;
   background-color: #FAF5EE;
   color: #252A22;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 16px;
   line-height: 1.5;
 }
@@ -314,7 +314,7 @@ h2 {
   padding: 10px 12px;
   border: 1px solid #D5C7B6;
   background-color: #FAF5EE;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 14px;
   color: #252A22;
   -webkit-border-radius: 8px;

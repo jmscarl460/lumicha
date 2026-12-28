@@ -4,9 +4,10 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumicha Cafe - Admin Login</title>
+  <title>Lumicha Cafe - Admin Sign In</title>
+  <link rel="icon" href="../images/logo.png" type="image/png" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
-  <link rel="stylesheet" type="text/css" href="admin.css" />
+  <link rel="stylesheet" type="text/css" href="admin.css?v=2" />
   <!--[if lt IE 9]>
   <script type="text/javascript">
     document.createElement("header"); document.createElement("nav"); document.createElement("main");
@@ -33,21 +34,22 @@
 
   <main class="container">
     <div class="card login-card">
-      <img src="../images/logo.png" alt="Lumicha Cafe" class="login-logo" />
-      <h2 style="text-align:center;">Enter Admin PIN</h2>
+      <div class="login-logo-wrap">
+        <img src="../images/logo.png" alt="Lumicha Cafe" class="login-logo-img" />
+      </div>
+      <h2 class="login-heading">Enter Admin PIN</h2>
       <form onsubmit="return adminLogin(event);">
         <div class="form-group">
-          <input type="password" id="adminPin" class="form-input" placeholder="Enter Admin PIN" style="text-align:center;font-size:16px;padding:12px;" />
+          <input type="password" id="adminPin" class="form-input login-input" placeholder="Enter PIN" autocomplete="current-password" required />
         </div>
         <button type="submit" class="btn-login-primary">Sign In to Admin</button>
         <a href="../index.html" class="btn-login-secondary">Return to Storefront</a>
         <div id="loginError" class="status-msg status-err"></div>
-        <p class="admin-note" style="text-align:center;">Default PIN: <strong>lumicha2026</strong></p>
       </form>
     </div>
   </main>
 
   <footer class="admin-footer">Lumicha Cafe Admin System</footer>
-  <script type="text/javascript" src="admin.js"></script>
+  <script type="text/javascript" src="admin.js?v=2"></script>
 </body>
 </html>

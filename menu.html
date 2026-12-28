@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumicha Cafe - Menu</title>
+  <link rel="stylesheet" type="text/css" href="style.css" />
+  <!--[if lt IE 9]>
+  <script type="text/javascript">
+    document.createElement("header");
+    document.createElement("nav");
+    document.createElement("main");
+    document.createElement("section");
+    document.createElement("article");
+    document.createElement("footer");
+  </script>
+  <![endif]-->
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="container">
+      <a href="index.html">Home</a>
+      <a href="menu.html" class="active">Menu</a>
+      <a href="hours.html">Store Hours</a>
+      <a href="collab.html">Collab</a>
+    </div>
+  </nav>
+
+  <header class="site-header">
+    <div class="container">
+      <h1>Signature Drinks</h1>
+      <p class="subtitle">Freshly whisked Matcha &amp; roasted Hojicha</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-section">
+      <div class="tabs" id="menuTabs">
+        <button type="button" class="tab active" onclick="filterMenu('all', this);">All</button>
+        <button type="button" class="tab" onclick="filterMenu('matcha', this);">Matcha</button>
+        <button type="button" class="tab" onclick="filterMenu('hojicha', this);">Hojicha</button>
+      </div>
+
+      <div class="grid-row clearfix" id="menuGrid">
+        <div class="grid-col-3 menu-col" data-cat="matcha">
+          <div class="card menu-item">
+            <h3>Signature Matcha Latte</h3>
+            <p>Hand-whisked ceremonial matcha poured over chilled creamy milk.</p>
+          </div>
+        </div>
+        <div class="grid-col-3 menu-col" data-cat="matcha">
+          <div class="card menu-item">
+            <h3>Iced Usucha</h3>
+            <p>Clean, bright, and refreshing pure whisked matcha over ice.</p>
+          </div>
+        </div>
+        <div class="grid-col-3 menu-col" data-cat="matcha">
+          <div class="card menu-item">
+            <h3>Matcha Cream Cloud</h3>
+            <p>Silky sweet cream crown floating on rich green tea.</p>
+          </div>
+        </div>
+        <div class="grid-col-3 menu-col" data-cat="hojicha">
+          <div class="card menu-item">
+            <h3>Roasted Hojicha Latte</h3>
+            <p>Toasty, nutty Japanese roasted green tea with velvety milk.</p>
+          </div>
+        </div>
+        <div class="grid-col-3 menu-col" data-cat="hojicha">
+          <div class="card menu-item">
+            <h3>Iced Hojicha</h3>
+            <p>Low-caffeine, smooth roasted aroma served crisp over ice.</p>
+          </div>
+        </div>
+        <div class="grid-col-3 menu-col" data-cat="hojicha">
+          <div class="card menu-item">
+            <h3>Hojicha Sea Salt Cream</h3>
+            <p>Caramel-like roasted tea topped with light savory cream.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Lumicha Cafe &bull; Ground Zero, Lilod Madaya, MC &bull; 0928 279 3633
+  </footer>
+
+  <script type="text/javascript" src="script.js"></script>
+</body>
+</html>

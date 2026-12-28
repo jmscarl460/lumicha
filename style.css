@@ -1,0 +1,352 @@
+/* Lumicha Cafe - Legacy Cross-Browser Stylesheet (IE 5.0-11, Old Safari, etc.) */
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #FAF5EE;
+  color: #252A22;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+header, nav, main, section, article, footer {
+  display: block;
+}
+
+* {
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+.container {
+  width: 92%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 10px;
+}
+
+.clearfix {
+  zoom: 1;
+}
+.clearfix:before,
+.clearfix:after {
+  content: "";
+  display: table;
+}
+.clearfix:after {
+  clear: both;
+}
+
+/* Navigation */
+.site-nav {
+  background-color: #124E2A;
+  padding: 12px 0;
+  text-align: center;
+}
+.site-nav a {
+  color: #FAF5EE;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 6px 14px;
+  margin: 2px 4px;
+  display: inline-block;
+  -webkit-border-radius: 20px;
+  -moz-border-radius: 20px;
+  border-radius: 20px;
+}
+.site-nav a:hover,
+.site-nav a.active {
+  background-color: #5F7A2E;
+  color: #FFFFFF;
+}
+
+/* Header / Hero */
+.site-header {
+  text-align: center;
+  padding: 40px 15px 32px;
+  background-color: #F3E5D8;
+  background-image: -webkit-gradient(linear, left top, left bottom, from(#F3E5D8), to(#FAF5EE));
+  background-image: -webkit-linear-gradient(top, #F3E5D8, #FAF5EE);
+  background-image: -moz-linear-gradient(top, #F3E5D8, #FAF5EE);
+  background-image: -o-linear-gradient(top, #F3E5D8, #FAF5EE);
+  background-image: linear-gradient(to bottom, #F3E5D8, #FAF5EE);
+  border-bottom: 1px solid #E6DACB;
+}
+
+.logo-badge {
+  width: 148px;
+  height: 148px;
+  margin: 0 auto 18px;
+  background-color: #F3E5D8;
+  border: 6px solid #E2E5E7;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  border-radius: 50%;
+  text-align: center;
+  padding-top: 38px;
+  -webkit-box-shadow: 0 8px 20px rgba(18, 78, 42, 0.12);
+  -moz-box-shadow: 0 8px 20px rgba(18, 78, 42, 0.12);
+  box-shadow: 0 8px 20px rgba(18, 78, 42, 0.12);
+}
+
+.logo-table {
+  margin: 0 auto;
+  border-collapse: collapse;
+}
+.logo-table td {
+  padding: 0 3px;
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.05;
+  vertical-align: middle;
+}
+.logo-en {
+  color: #5F7A2E;
+  text-align: right;
+}
+.logo-jp {
+  color: #124E2A;
+  text-align: left;
+}
+.logo-sub {
+  margin-top: 6px;
+  font-size: 8px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #124E2A;
+}
+
+.tagline-top {
+  font-style: italic;
+  color: #5F7A2E;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 36px;
+  color: #124E2A;
+  margin: 0 0 8px;
+}
+
+h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26px;
+  color: #124E2A;
+  margin: 0 0 18px;
+  text-align: center;
+}
+
+.subtitle {
+  color: #666B60;
+  font-size: 16px;
+  margin: 0 0 16px;
+}
+
+.pills {
+  margin-bottom: 20px;
+}
+.pill {
+  display: inline-block;
+  background-color: #FFFFFF;
+  border: 1px solid #E6DACB;
+  padding: 5px 14px;
+  margin: 4px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #124E2A;
+  -webkit-border-radius: 20px;
+  -moz-border-radius: 20px;
+  border-radius: 20px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 11px 22px;
+  margin: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  -webkit-border-radius: 24px;
+  -moz-border-radius: 24px;
+  border-radius: 24px;
+}
+.btn-primary {
+  background-color: #124E2A;
+  color: #FFFFFF;
+}
+.btn-primary:hover {
+  background-color: #0E3D21;
+}
+.btn-outline {
+  background-color: #FFFFFF;
+  color: #124E2A;
+  border: 2px solid #124E2A;
+}
+.btn-outline:hover {
+  background-color: #EEF3E6;
+}
+
+/* Sections & Cards */
+.page-section {
+  padding: 36px 0;
+}
+
+.card {
+  background-color: #FFFFFF;
+  border: 1px solid #E6DACB;
+  padding: 20px;
+  margin-bottom: 18px;
+  -webkit-border-radius: 12px;
+  -moz-border-radius: 12px;
+  border-radius: 12px;
+}
+
+/* Filter Tabs */
+.tabs {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.tab {
+  display: inline-block;
+  padding: 8px 18px;
+  margin: 3px;
+  border: 1px solid #E6DACB;
+  background-color: #FFFFFF;
+  color: #666B60;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-border-radius: 20px;
+  -moz-border-radius: 20px;
+  border-radius: 20px;
+}
+.tab.active {
+  background-color: #5F7A2E;
+  color: #FFFFFF;
+  border-color: #5F7A2E;
+}
+
+/* Float Grid for IE5-11 */
+.grid-row {
+  margin-left: -10px;
+  margin-right: -10px;
+}
+.grid-col-3 {
+  float: left;
+  width: 33.33%;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.grid-col-2 {
+  float: left;
+  width: 50%;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.menu-item h3 {
+  color: #124E2A;
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.menu-item p {
+  color: #666B60;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Store Hours Table */
+.hours-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.hours-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #E6DACB;
+  vertical-align: middle;
+  font-size: 15px;
+}
+.hours-table tr.last td {
+  border-bottom: 0;
+}
+.hours-table tr.today td {
+  background-color: #EEF3E6;
+}
+.hours-time {
+  text-align: right;
+  white-space: nowrap;
+}
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 2px 8px;
+  margin-left: 6px;
+  background-color: #F9E5C9;
+  color: #8A4F0B;
+  -webkit-border-radius: 12px;
+  -moz-border-radius: 12px;
+  border-radius: 12px;
+}
+.badge-today {
+  background-color: #5F7A2E;
+  color: #FFFFFF;
+}
+.note-small {
+  display: block;
+  font-size: 12px;
+  color: #8A4F0B;
+}
+
+/* Forms */
+.form-group {
+  margin-bottom: 12px;
+}
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #D5C7B6;
+  background-color: #FAF5EE;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  color: #252A22;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  border-radius: 8px;
+}
+#collabStatus {
+  display: none;
+  margin-top: 10px;
+  color: #124E2A;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+/* Footer */
+.site-footer {
+  text-align: center;
+  padding: 24px 15px 36px;
+  color: #666B60;
+  font-size: 13px;
+  border-top: 1px solid #E6DACB;
+  margin-top: 20px;
+}
+
+/* Simple Responsive Fallback for Modern Small Screens */
+@media screen and (max-width: 720px) {
+  .grid-col-3,
+  .grid-col-2 {
+    float: none;
+    width: 100%;
+  }
+  .hours-time {
+    white-space: normal;
+  }
+}

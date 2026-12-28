@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumicha Cafe - Store Hours</title>
+  <link rel="stylesheet" type="text/css" href="style.css" />
+  <!--[if lt IE 9]>
+  <script type="text/javascript">
+    document.createElement("header");
+    document.createElement("nav");
+    document.createElement("main");
+    document.createElement("section");
+    document.createElement("article");
+    document.createElement("footer");
+  </script>
+  <![endif]-->
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="container">
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu</a>
+      <a href="hours.html" class="active">Store Hours</a>
+      <a href="collab.html">Collab</a>
+    </div>
+  </nav>
+
+  <header class="site-header">
+    <div class="container">
+      <h1>Store Hours</h1>
+      <p class="subtitle">Ground Zero, Lilod Madaya, MC</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-section">
+      <div class="card">
+        <table class="hours-table" id="hoursTable" cellspacing="0" cellpadding="0">
+          <tr><td><strong>Monday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
+          <tr><td><strong>Tuesday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
+          <tr><td><strong>Wednesday</strong> <span class="badge">Rizal Day</span></td><td class="hours-time">12:30 PM - 8:30 PM<span class="note-small">Hours might differ</span></td></tr>
+          <tr><td><strong>Thursday</strong> <span class="badge">New Year's Eve</span></td><td class="hours-time">12:30 PM - 8:30 PM<span class="note-small">Hours might differ</span></td></tr>
+          <tr><td><strong>Friday</strong> <span class="badge">New Year's Day</span></td><td class="hours-time">2:00 PM - 8:30 PM<span class="note-small">Hours might differ</span></td></tr>
+          <tr><td><strong>Saturday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
+          <tr class="last"><td><strong>Sunday</strong></td><td class="hours-time">12:30 PM - 8:30 PM</td></tr>
+        </table>
+      </div>
+      <div style="text-align:center;">
+        <a class="btn btn-primary" href="tel:09282793633">Call 0928 279 3633</a>
+        <button type="button" class="btn btn-outline" id="copyBtn" onclick="copyNumber();">Copy Number</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Lumicha Cafe &bull; Ground Zero, Lilod Madaya, MC &bull; 0928 279 3633
+  </footer>
+
+  <script type="text/javascript" src="script.js"></script>
+</body>
+</html>

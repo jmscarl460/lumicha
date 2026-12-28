@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumicha Cafe - Open for Collab</title>
+  <link rel="stylesheet" type="text/css" href="style.css" />
+  <!--[if lt IE 9]>
+  <script type="text/javascript">
+    document.createElement("header");
+    document.createElement("nav");
+    document.createElement("main");
+    document.createElement("section");
+    document.createElement("article");
+    document.createElement("footer");
+  </script>
+  <![endif]-->
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="container">
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu</a>
+      <a href="hours.html">Store Hours</a>
+      <a href="collab.html" class="active">Collab</a>
+    </div>
+  </nav>
+
+  <header class="site-header">
+    <div class="container">
+      <h1>Open for Collab</h1>
+      <p class="subtitle">Pop-ups, events, creators, and local brands</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-section">
+      <div class="grid-row clearfix">
+        <div class="grid-col-2">
+          <div class="card">
+            <h2 style="text-align:left; font-size:22px;">Send an Inquiry</h2>
+            <form id="collabForm" action="#" method="post" onsubmit="return submitCollab(event);">
+              <div class="form-group">
+                <input type="text" class="form-input" name="name" placeholder="Your name or brand" />
+              </div>
+              <div class="form-group">
+                <input type="text" class="form-input" name="contact" placeholder="Phone or social handle" />
+              </div>
+              <div class="form-group">
+                <textarea class="form-input" name="message" rows="4" placeholder="Tell us about the collab idea..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Send Inquiry</button>
+              <div id="collabStatus">Thanks! You can also text or call 0928 279 3633 directly.</div>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid-col-2">
+          <div class="card">
+            <h2 style="text-align:left; font-size:22px;">Direct Contact</h2>
+            <p style="color:#666B60;">Reach out directly for orders, pop-up bookings, and partnerships:</p>
+            <p><strong>Phone:</strong> 0928 279 3633</p>
+            <p><strong>Location:</strong> Ground Zero, Lilod Madaya, MC</p>
+            <p style="margin-top:14px;">
+              <a class="btn btn-primary" href="tel:09282793633">Call Now</a>
+              <button type="button" class="btn btn-outline" id="copyBtn" onclick="copyNumber();">Copy Number</button>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Lumicha Cafe &bull; Ground Zero, Lilod Madaya, MC &bull; 0928 279 3633
+  </footer>
+
+  <script type="text/javascript" src="script.js"></script>
+</body>
+</html>

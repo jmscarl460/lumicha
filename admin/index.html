@@ -6,56 +6,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lumicha Cafe - Admin Login</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
-  <link rel="stylesheet" type="text/css" href="../style.css" />
+  <link rel="stylesheet" type="text/css" href="admin.css" />
   <!--[if lt IE 9]>
   <script type="text/javascript">
     document.createElement("header");
     document.createElement("nav");
     document.createElement("main");
     document.createElement("section");
-    document.createElement("article");
     document.createElement("footer");
   </script>
   <![endif]-->
 </head>
 <body>
-  <nav class="site-nav">
-    <div class="container">
-      <a href="../index.html">Home</a>
-      <a href="../menu.html">Menu</a>
-      <a href="../hours.html">Store Hours</a>
-      <a href="../collab.html">Collab</a>
-      <a href="index.html" class="active">Admin</a>
+  <nav class="admin-nav">
+    <div class="container clearfix">
+      <a href="index.html" class="admin-brand">Lumicha Admin</a>
+      <div class="admin-links">
+        <a href="../index.html">Back to Website</a>
+      </div>
     </div>
   </nav>
 
-  <header class="site-header">
+  <header class="admin-header">
     <div class="container">
       <h1>Admin Sign In</h1>
-      <p class="subtitle">Lumicha Cafe Management Portal</p>
+      <p>Lumicha Cafe Management System</p>
     </div>
   </header>
 
   <main class="container">
-    <section class="page-section">
-      <div class="card" style="max-width:420px;margin:0 auto;">
-        <h2 style="font-size:22px;">Enter Admin PIN</h2>
-        <form onsubmit="return adminLoginRedirect(event);">
-          <div class="form-group">
-            <input type="password" id="adminPin" class="form-input" placeholder="Enter Admin PIN" />
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
-          <div id="loginError" class="status-msg status-err"></div>
-          <p class="admin-note">Default PIN: <strong>lumicha2026</strong> (change <code>ADMIN_PIN</code> in <code>script.js</code>).</p>
-        </form>
-      </div>
-    </section>
+    <div class="card login-card">
+      <h2>Enter Admin PIN</h2>
+      <form onsubmit="return adminLogin(event);">
+        <div class="form-group">
+          <input type="password" id="adminPin" class="form-input" placeholder="Enter Admin PIN" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        <div id="loginError" class="status-msg status-err"></div>
+        <p class="admin-note">Default PIN: <strong>lumicha2026</strong> (change <code>ADMIN_PIN</code> in <code>admin/admin.js</code>).</p>
+      </form>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    Lumicha Cafe &bull; Ground Zero, Lilod Madaya, MC &bull; 0928 279 3633
+  <footer class="admin-footer">
+    Lumicha Cafe Admin System
   </footer>
 
-  <script type="text/javascript" src="../script.js"></script>
+  <script type="text/javascript" src="admin.js"></script>
 </body>
 </html>

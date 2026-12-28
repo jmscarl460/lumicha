@@ -1,0 +1,211 @@
+/* Lumicha Cafe - Standalone Admin System CSS (IE 5.0-11 Compatible) */
+html, body, h1, h2, h3, p, a, span, div, button, input, textarea, select, label, td, th {
+  font-family: "Inter";
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #F4F1EC;
+  color: #252A22;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+header, nav, main, section, footer {
+  display: block;
+}
+
+* {
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+.container {
+  width: 92%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 10px;
+}
+
+.clearfix { zoom: 1; }
+.clearfix:before, .clearfix:after { content: ""; display: table; }
+.clearfix:after { clear: both; }
+
+/* Admin Top Bar */
+.admin-nav {
+  background-color: #0E3D21;
+  padding: 12px 0;
+}
+.admin-brand {
+  float: left;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  padding: 4px 0;
+}
+.admin-links {
+  float: right;
+}
+.admin-links a,
+.admin-links button {
+  display: inline-block;
+  color: #FAF5EE;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 5px 12px;
+  margin-left: 6px;
+  cursor: pointer;
+  -webkit-border-radius: 16px;
+  -moz-border-radius: 16px;
+  border-radius: 16px;
+}
+.admin-links a:hover,
+.admin-links button:hover {
+  background-color: #5F7A2E;
+  border-color: #5F7A2E;
+}
+
+/* Header & Cards */
+.admin-header {
+  text-align: center;
+  padding: 36px 15px 24px;
+}
+.admin-header h1 {
+  font-size: 30px;
+  color: #124E2A;
+  margin: 0 0 6px;
+}
+.admin-header p {
+  color: #666B60;
+  margin: 0;
+  font-size: 14px;
+}
+
+.card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2D9CC;
+  padding: 24px;
+  margin-bottom: 24px;
+  -webkit-border-radius: 12px;
+  -moz-border-radius: 12px;
+  border-radius: 12px;
+}
+.login-card {
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+.card h2 {
+  font-size: 20px;
+  color: #124E2A;
+  margin: 0 0 12px;
+}
+
+/* Form Elements */
+.form-group { margin-bottom: 12px; }
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #D5C7B6;
+  background-color: #FAF5EE;
+  font-size: 14px;
+  color: #252A22;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  border-radius: 8px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  margin: 4px 4px 4px 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  -webkit-border-radius: 22px;
+  -moz-border-radius: 22px;
+  border-radius: 22px;
+}
+.btn-primary {
+  background-color: #124E2A;
+  color: #FFFFFF;
+}
+.btn-primary:hover { background-color: #0E3D21; }
+.btn-outline {
+  background-color: #FFFFFF;
+  color: #124E2A;
+  border: 2px solid #124E2A;
+}
+.btn-outline:hover { background-color: #EEF3E6; }
+
+/* Hours Editor Rows */
+.admin-row {
+  padding: 12px 0;
+  border-bottom: 1px solid #E6DACB;
+}
+.admin-row-last { border-bottom: 0; }
+.admin-label {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  color: #124E2A;
+  margin-bottom: 6px;
+}
+.admin-grid-cell {
+  float: left;
+  width: 25%;
+  padding-right: 8px;
+}
+.admin-grid-cell-wide {
+  float: left;
+  width: 50%;
+  padding-right: 8px;
+}
+
+/* Status & Notes */
+.status-msg {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background-color: #EEF3E6;
+  color: #124E2A;
+  font-weight: 700;
+  font-size: 13px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  border-radius: 8px;
+}
+.status-err {
+  background-color: #F4D7D7;
+  color: #8A1F1F;
+}
+.admin-note {
+  font-size: 12px;
+  color: #666B60;
+  margin-top: 12px;
+}
+.admin-footer {
+  text-align: center;
+  padding: 20px 15px 32px;
+  color: #666B60;
+  font-size: 12px;
+}
+
+@media screen and (max-width: 720px) {
+  .admin-brand, .admin-links { float: none; text-align: center; display: block; }
+  .admin-links { margin-top: 8px; }
+  .admin-grid-cell, .admin-grid-cell-wide {
+    float: none;
+    width: 100%;
+    padding-right: 0;
+    margin-bottom: 8px;
+  }
+}

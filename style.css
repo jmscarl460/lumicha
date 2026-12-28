@@ -462,3 +462,39 @@ html, body, h1, h2, h3, p, a, button, input, textarea, select, td, th {
   height: auto;
   border: 0;
 }
+
+/* Error Pages (IE 5.0-11 Compatible) */
+.error-card {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 36px 24px;
+}
+.error-svg-wrap {
+  margin: 0 auto 18px;
+  max-width: 240px;
+}
+.error-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.error-code {
+  font-size: 56px;
+  font-weight: 700;
+  color: #124E2A;
+  line-height: 1;
+  margin: 0 0 10px;
+}
+.error-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #5F7A2E;
+  margin: 0 0 10px;
+}
+.error-text {
+  color: #666B60;
+  font-size: 15px;
+  margin: 0 0 22px;
+}

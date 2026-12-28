@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumicha Cafe - Admin Payments</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" type="text/css" href="admin.css" />
+</head>
+<body>
+  <nav class="admin-nav">
+    <div class="container clearfix">
+      <a href="dashboard.html" class="admin-brand">Lumicha Admin</a>
+      <div class="admin-links">
+        <a href="dashboard.html">Overview</a>
+        <a href="orders.html">Orders</a>
+        <a href="menu.html">Menu</a>
+        <a href="hours.html">Hours</a>
+        <a href="payments.html" class="active">Payments</a>
+        <button type="button" onclick="adminLogout();">Log Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="admin-header">
+    <div class="container">
+      <h1>Payment Settings</h1>
+      <p>Update GCash, Maya, Card, and COD details shown at checkout</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="adminStatus" class="status-msg" style="margin-bottom:16px;"></div>
+
+    <div class="card">
+      <h2>Payment Account Settings</h2>
+      <form onsubmit="return savePayments(event);">
+        <div class="clearfix">
+          <div class="admin-grid-cell-wide"><input type="text" id="pGcashName" class="form-input" placeholder="GCash Account Name" /></div>
+          <div class="admin-grid-cell-wide"><input type="text" id="pGcashNum" class="form-input" placeholder="GCash Number" /></div>
+        </div>
+        <div class="clearfix" style="margin-top:8px;">
+          <div class="admin-grid-cell-wide"><input type="text" id="pMayaName" class="form-input" placeholder="Maya Account Name" /></div>
+          <div class="admin-grid-cell-wide"><input type="text" id="pMayaNum" class="form-input" placeholder="Maya Number" /></div>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <input type="text" id="pCardNote" class="form-input" placeholder="Card payment instruction" />
+        </div>
+        <div class="form-group">
+          <input type="text" id="pCodNote" class="form-input" placeholder="COD instruction" />
+        </div>
+        <button type="submit" class="btn btn-primary">Save Payment Settings</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="admin-footer">Lumicha Cafe Admin System</footer>
+  <script type="text/javascript" src="admin.js"></script>
+</body>
+</html>

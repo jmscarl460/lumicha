@@ -407,3 +407,98 @@ loadDashboardData = function () {
   loadAdminOrders();
   window.setTimeout(renderPaymentsForm, 600);
 };
+
+/* ---------- Multi-Page Admin Guard & Orders Pagination ---------- */
+var allAdminOrders = [];
+var ordersCurrentPage = 1;
+var ordersPerPage = 10;
+
+function checkAdminAuth() {
+  var path = window.location.pathname || "";
+  var isLoginPage = (
+    path.indexOf("dashboard.html") === -1 &&
+    path.indexOf("orders.html") === -1 &&
+    path.indexOf("menu.html") === -1 &&
+    path.indexOf("hours.html") === -1 &&
+    path.indexOf("payments.html") === -1
+  );
+  var localLoggedIn = (storageGet(SESSION_KEY) === "1");
+
+  apiCall("GET", "../api/data.php?action=session", null, function (res, code) {
+    var authed = (code === 200 && res) ? !!res.authenticated : localLoggedIn;
+    if (!isLoginPage) {
+      if (!authed) { window.location.href = "index.html"; return; }
+      loadDashboardData();
+    } else if (authed) {
+      window.location.href = "dashboard.html";
+    }
+  });
+}
+
+function changeOrdersPerPage(val) {
+  ordersPerPage = parseInt(val, 10) || 10;
+  ordersCurrentPage = 1;
+  renderAdminOrdersPage();
+}
+
+function goToOrdersPage(pageNum) {
+  var totalPages = Math.ceil(allAdminOrders.length / ordersPerPage);
+  if (pageNum < 1) pageNum = 1;
+  if (pageNum > totalPages) pageNum = totalPages;
+  ordersCurrentPage = pageNum;
+  renderAdminOrdersPage();
+}
+
+function renderAdminOrders(orders) {
+  allAdminOrders = orders || [];
+  ordersCurrentPage = 1;
+  renderAdminOrdersPage();
+}
+
+function renderAdminOrdersPage() {
+  var box = document.getElementById("adminOrdersList");
+  var pagBox = document.getElementById("ordersPagination");
+  if (!box) return;
+
+  var total = allAdminOrders.length;
+  if (!total) {
+    box.innerHTML = '<p class="admin-note">No orders yet.</p>';
+    if (pagBox) pagBox.innerHTML = "";
+    return;
+  }
+
+  var totalPages = Math.ceil(total / ordersPerPage);
+  if (ordersCurrentPage > totalPages) ordersCurrentPage = totalPages;
+  var start = (ordersCurrentPage - 1) * ordersPerPage;
+  var end = start + ordersPerPage;
+  if (end > total) end = total;
+
+  var html = "", i, o, j, itemsTxt, opts;
+  var statuses = ["Pending", "Preparing", "Ready", "Completed", "Cancelled"];
+
+  for (i = start; i < end; i++) {
+    o = allAdminOrders[i];
+    itemsTxt = [];
+    for (j = 0; j < (o.items || []).length; j++) {
+      itemsTxt.push(o.items[j].qty + "x " + o.items[j].name);
+    }
+    opts = "";
+    for (j = 0; j < statuses.length; j++) {
+      opts += '<option value="' + statuses[j] + '"' + (o.status === statuses[j] ? " selected" : "") + ">" + statuses[j] + "</option>";
+    }
+    html += '<div class="admin-row clearfix">';
+    html += '<div style="float:right;"><select class="form-input" style="width:auto;padding:4px 8px;font-size:12px;" onchange="updateOrderStatus(\'' + o.id + '\', this.value);">' + opts + "</select></div>";
+    html += "<strong>" + o.id + "</strong> &bull; P" + o.total + " &bull; <strong>" + o.paymentMethod + "</strong>" + (o.paymentRef ? " (Ref: " + o.paymentRef + ")" : "");
+    html += '<div class="admin-note" style="margin-top:4px;">' + o.customerName + " (" + o.phone + ") &bull; " + o.fulfillment + (o.address ? " - " + o.address : "") + "<br />" + itemsTxt.join(", ") + "</div></div>";
+  }
+  box.innerHTML = html;
+
+  if (!pagBox) return;
+  var pHtml = '<div class="pagination-info">Showing ' + (start + 1) + "&ndash;" + end + " of " + total + " orders</div>";
+  pHtml += '<button type="button" class="page-btn"' + (ordersCurrentPage <= 1 ? ' disabled="disabled"' : ' onclick="goToOrdersPage(' + (ordersCurrentPage - 1) + ');"') + ">Prev</button>";
+  for (i = 1; i <= totalPages; i++) {
+    pHtml += '<button type="button" class="page-btn' + (i === ordersCurrentPage ? " active" : "") + '" onclick="goToOrdersPage(' + i + ');">' + i + "</button>";
+  }
+  pHtml += '<button type="button" class="page-btn"' + (ordersCurrentPage >= totalPages ? ' disabled="disabled"' : ' onclick="goToOrdersPage(' + (ordersCurrentPage + 1) + ');"') + ">Next</button>";
+  pagBox.innerHTML = pHtml;
+}

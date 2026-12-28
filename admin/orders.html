@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumicha Cafe - Admin Orders</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" type="text/css" href="admin.css" />
+</head>
+<body>
+  <nav class="admin-nav">
+    <div class="container clearfix">
+      <a href="dashboard.html" class="admin-brand">Lumicha Admin</a>
+      <div class="admin-links">
+        <a href="dashboard.html">Overview</a>
+        <a href="orders.html" class="active">Orders</a>
+        <a href="menu.html">Menu</a>
+        <a href="hours.html">Hours</a>
+        <a href="payments.html">Payments</a>
+        <button type="button" onclick="adminLogout();">Log Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="admin-header">
+    <div class="container">
+      <h1>Orders Manager</h1>
+      <p>Track incoming orders and update fulfillment status</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="adminStatus" class="status-msg" style="margin-bottom:16px;"></div>
+    <div class="card">
+      <div class="clearfix">
+        <h2 style="float:left;margin:0;">All Orders</h2>
+        <div style="float:right;">
+          <select id="ordersPerPage" class="form-input" style="display:inline-block;width:auto;padding:5px 8px;font-size:12px;" onchange="changeOrdersPerPage(this.value);">
+            <option value="5">5 / page</option>
+            <option value="10" selected="selected">10 / page</option>
+            <option value="20">20 / page</option>
+          </select>
+          <button type="button" class="btn btn-outline" style="padding:5px 12px;font-size:12px;margin:0 0 0 6px;" onclick="loadAdminOrders();">Refresh</button>
+        </div>
+      </div>
+      <div id="adminOrdersList" style="margin-top:12px;"></div>
+      <div id="ordersPagination" class="pagination-bar"></div>
+    </div>
+  </main>
+
+  <footer class="admin-footer">Lumicha Cafe Admin System</footer>
+  <script type="text/javascript" src="admin.js"></script>
+</body>
+</html>

@@ -5,15 +5,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lumicha Cafe - Admin Login</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
   <link rel="stylesheet" type="text/css" href="admin.css" />
   <!--[if lt IE 9]>
   <script type="text/javascript">
-    document.createElement("header");
-    document.createElement("nav");
-    document.createElement("main");
-    document.createElement("section");
-    document.createElement("footer");
+    document.createElement("header"); document.createElement("nav"); document.createElement("main");
+    document.createElement("section"); document.createElement("footer");
   </script>
   <![endif]-->
 </head>
@@ -36,22 +33,21 @@
 
   <main class="container">
     <div class="card login-card">
-      <h2>Enter Admin PIN</h2>
+      <img src="../images/logo.png" alt="Lumicha Cafe" class="login-logo" />
+      <h2 style="text-align:center;">Enter Admin PIN</h2>
       <form onsubmit="return adminLogin(event);">
         <div class="form-group">
-          <input type="password" id="adminPin" class="form-input" placeholder="Enter Admin PIN" />
+          <input type="password" id="adminPin" class="form-input" placeholder="Enter Admin PIN" style="text-align:center;font-size:16px;padding:12px;" />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        <button type="submit" class="btn-login-primary">Sign In to Admin</button>
+        <a href="../index.html" class="btn-login-secondary">Return to Storefront</a>
         <div id="loginError" class="status-msg status-err"></div>
-        <p class="admin-note">Default PIN: <strong>lumicha2026</strong> (change <code>ADMIN_PIN</code> in <code>admin/admin.js</code>).</p>
+        <p class="admin-note" style="text-align:center;">Default PIN: <strong>lumicha2026</strong></p>
       </form>
     </div>
   </main>
 
-  <footer class="admin-footer">
-    Lumicha Cafe Admin System
-  </footer>
-
+  <footer class="admin-footer">Lumicha Cafe Admin System</footer>
   <script type="text/javascript" src="admin.js"></script>
 </body>
 </html>

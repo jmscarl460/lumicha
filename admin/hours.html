@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumicha Cafe - Admin Hours</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" type="text/css" href="admin.css" />
+</head>
+<body>
+  <nav class="admin-nav">
+    <div class="container clearfix">
+      <a href="dashboard.html" class="admin-brand">Lumicha Admin</a>
+      <div class="admin-links">
+        <a href="dashboard.html">Overview</a>
+        <a href="orders.html">Orders</a>
+        <a href="menu.html">Menu</a>
+        <a href="hours.html" class="active">Hours</a>
+        <a href="payments.html">Payments</a>
+        <button type="button" onclick="adminLogout();">Log Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="admin-header">
+    <div class="container">
+      <h1>Store Hours &amp; Holidays</h1>
+      <p>Manage weekly schedules and single-date holiday overrides</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="adminStatus" class="status-msg" style="margin-bottom:16px;"></div>
+
+    <div class="card">
+      <h2>Weekly Hours Override</h2>
+      <form onsubmit="return saveAdminHours(event);">
+        <div id="adminDaysContainer"></div>
+        <div style="margin-top:16px;">
+          <button type="submit" class="btn btn-primary">Save Weekly Hours</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Date-Specific Holiday Override</h2>
+      <form id="ovForm" onsubmit="return addDateOverride(event);">
+        <div class="clearfix">
+          <div class="admin-grid-cell"><input type="text" id="ovDate" class="form-input" placeholder="YYYY-MM-DD" required /></div>
+          <div class="admin-grid-cell"><input type="text" id="ovOpen" class="form-input" placeholder="Open (12:30 PM)" /></div>
+          <div class="admin-grid-cell"><input type="text" id="ovClose" class="form-input" placeholder="Close (8:30 PM)" /></div>
+          <div class="admin-grid-cell"><label style="font-size:13px;"><input type="checkbox" id="ovClosed" /> Closed</label></div>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <input type="text" id="ovNote" class="form-input" placeholder="Note (e.g. Eid'l Fitr special hours)" />
+        </div>
+        <button type="submit" class="btn btn-primary">Add Date Override</button>
+      </form>
+      <div id="dateOverridesList" style="margin-top:14px;"></div>
+    </div>
+  </main>
+
+  <footer class="admin-footer">Lumicha Cafe Admin System</footer>
+  <script type="text/javascript" src="admin.js"></script>
+</body>
+</html>

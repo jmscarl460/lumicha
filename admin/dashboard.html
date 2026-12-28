@@ -4,7 +4,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumicha Cafe - Admin Dashboard</title>
+  <title>Lumicha Cafe - Admin Hub</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
   <link rel="stylesheet" type="text/css" href="admin.css" />
 </head>
@@ -13,9 +13,11 @@
     <div class="container clearfix">
       <a href="dashboard.html" class="admin-brand">Lumicha Admin</a>
       <div class="admin-links">
-        <a href="../hours.html">Hours</a>
-        <a href="../menu.html">Menu</a>
-        <a href="../order.html">Cart</a>
+        <a href="dashboard.html" class="active">Overview</a>
+        <a href="orders.html">Orders</a>
+        <a href="menu.html">Menu</a>
+        <a href="hours.html">Hours</a>
+        <a href="payments.html">Payments</a>
         <button type="button" onclick="adminLogout();">Log Out</button>
       </div>
     </div>
@@ -24,98 +26,36 @@
   <header class="admin-header">
     <div class="container">
       <h1>Admin Dashboard</h1>
-      <p>Manage incoming orders, menu items, payment accounts, and store hours</p>
+      <p>Choose a section to manage Lumicha Cafe</p>
     </div>
   </header>
 
   <main class="container">
-    <div id="adminStatus" class="status-msg" style="margin-bottom:16px;"></div>
-
-    <!-- Orders Manager -->
-    <div class="card">
-      <div class="clearfix">
-        <h2 style="float:left;margin:0;">Orders</h2>
-        <button type="button" class="btn btn-outline" style="float:right;padding:4px 12px;font-size:12px;" onclick="loadAdminOrders();">Refresh</button>
+    <div class="hub-grid clearfix">
+      <div class="hub-col">
+        <a href="orders.html" class="hub-card">
+          <h3>Orders</h3>
+          <p>View customer orders with pagination, verify GCash/Maya references, and update statuses.</p>
+        </a>
       </div>
-      <div id="adminOrdersList" style="margin-top:12px;"></div>
-    </div>
-
-    <!-- Menu Editor -->
-    <div class="card">
-      <h2>Menu Editor (Edit, Sold Out &amp; Delete)</h2>
-      <div id="adminMenuList" style="margin-bottom:18px;"></div>
-      <h2 style="font-size:16px;">Add New Drink</h2>
-      <form id="menuForm" onsubmit="return addMenuItem(event);">
-        <div class="clearfix">
-          <div class="admin-grid-cell-wide"><input type="text" id="mName" class="form-input" placeholder="Drink Name" required /></div>
-          <div class="admin-grid-cell"><input type="number" id="mPrice" class="form-input" placeholder="Price (PHP)" required /></div>
-          <div class="admin-grid-cell">
-            <select id="mCat" class="form-input">
-              <option value="matcha">Matcha</option>
-              <option value="hojicha">Hojicha</option>
-            </select>
-          </div>
-        </div>
-        <div class="clearfix" style="margin-top:8px;">
-          <div class="admin-grid-cell-wide"><input type="text" id="mSizes" class="form-input" placeholder="Sizes (e.g. 12oz / 16oz +P25)" /></div>
-          <div class="admin-grid-cell-wide"><input type="text" id="mAddons" class="form-input" placeholder="Add-ons (e.g. Oat milk +P30)" /></div>
-        </div>
-        <div class="form-group" style="margin-top:8px;">
-          <input type="text" id="mDesc" class="form-input" placeholder="Short description" />
-        </div>
-        <button type="submit" class="btn btn-primary">Add Drink</button>
-      </form>
-    </div>
-
-    <!-- Payment Details -->
-    <div class="card">
-      <h2>Payment Account Settings (GCash / Maya / Card / COD)</h2>
-      <form onsubmit="return savePayments(event);">
-        <div class="clearfix">
-          <div class="admin-grid-cell-wide"><input type="text" id="pGcashName" class="form-input" placeholder="GCash Account Name" /></div>
-          <div class="admin-grid-cell-wide"><input type="text" id="pGcashNum" class="form-input" placeholder="GCash Number" /></div>
-        </div>
-        <div class="clearfix" style="margin-top:8px;">
-          <div class="admin-grid-cell-wide"><input type="text" id="pMayaName" class="form-input" placeholder="Maya Account Name" /></div>
-          <div class="admin-grid-cell-wide"><input type="text" id="pMayaNum" class="form-input" placeholder="Maya Number" /></div>
-        </div>
-        <div class="form-group" style="margin-top:8px;">
-          <input type="text" id="pCardNote" class="form-input" placeholder="Card payment instruction" />
-        </div>
-        <div class="form-group">
-          <input type="text" id="pCodNote" class="form-input" placeholder="COD instruction" />
-        </div>
-        <button type="submit" class="btn btn-primary">Save Payment Settings</button>
-      </form>
-    </div>
-
-    <!-- Weekly Hours -->
-    <div class="card">
-      <h2>Weekly Hours Override</h2>
-      <form onsubmit="return saveAdminHours(event);">
-        <div id="adminDaysContainer"></div>
-        <div style="margin-top:16px;">
-          <button type="submit" class="btn btn-primary">Save Weekly Hours</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Date Overrides -->
-    <div class="card">
-      <h2>Date-Specific Holiday Override</h2>
-      <form id="ovForm" onsubmit="return addDateOverride(event);">
-        <div class="clearfix">
-          <div class="admin-grid-cell"><input type="text" id="ovDate" class="form-input" placeholder="YYYY-MM-DD" required /></div>
-          <div class="admin-grid-cell"><input type="text" id="ovOpen" class="form-input" placeholder="Open (12:30 PM)" /></div>
-          <div class="admin-grid-cell"><input type="text" id="ovClose" class="form-input" placeholder="Close (8:30 PM)" /></div>
-          <div class="admin-grid-cell"><label style="font-size:13px;"><input type="checkbox" id="ovClosed" /> Closed</label></div>
-        </div>
-        <div class="form-group" style="margin-top:8px;">
-          <input type="text" id="ovNote" class="form-input" placeholder="Note (e.g. Eid'l Fitr special hours)" />
-        </div>
-        <button type="submit" class="btn btn-primary">Add Date Override</button>
-      </form>
-      <div id="dateOverridesList" style="margin-top:14px;"></div>
+      <div class="hub-col">
+        <a href="menu.html" class="hub-card">
+          <h3>Menu Editor</h3>
+          <p>Add new Matcha &amp; Hojicha drinks, edit prices, sizes, add-ons, or toggle Sold Out.</p>
+        </a>
+      </div>
+      <div class="hub-col">
+        <a href="hours.html" class="hub-card">
+          <h3>Store Hours &amp; Holidays</h3>
+          <p>Set weekly opening/closing times and date-specific holiday overrides.</p>
+        </a>
+      </div>
+      <div class="hub-col">
+        <a href="payments.html" class="hub-card">
+          <h3>Payment Settings</h3>
+          <p>Update GCash, Maya, Card, and COD account names, numbers, and instructions.</p>
+        </a>
+      </div>
     </div>
   </main>
 

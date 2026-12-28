@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumicha Cafe - Admin Portal</title>
+  <link rel="stylesheet" type="text/css" href="style.css" />
+  <!--[if lt IE 9]>
+  <script type="text/javascript">
+    document.createElement("header");
+    document.createElement("nav");
+    document.createElement("main");
+    document.createElement("section");
+    document.createElement("article");
+    document.createElement("footer");
+  </script>
+  <![endif]-->
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="container">
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu</a>
+      <a href="hours.html">Store Hours</a>
+      <a href="collab.html">Collab</a>
+      <a href="admin.html" class="active">Admin</a>
+    </div>
+  </nav>
+
+  <header class="site-header">
+    <div class="container">
+      <h1>Admin Portal</h1>
+      <p class="subtitle">Set Lumicha Cafe opening &amp; closing hours</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-section">
+      <!-- Login Box -->
+      <div class="card" id="adminLoginBox" style="max-width:420px;margin:0 auto;">
+        <h2 style="font-size:22px;">Admin Sign In</h2>
+        <form onsubmit="return adminLogin(event);">
+          <div class="form-group">
+            <input type="password" id="adminPin" class="form-input" placeholder="Enter Admin PIN" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Portal</button>
+          <div id="loginError" class="status-msg status-err"></div>
+          <p class="admin-note">Default PIN: <strong>lumicha2026</strong> (change <code>ADMIN_PIN</code> in <code>script.js</code>).</p>
+        </form>
+      </div>
+
+      <!-- Hours Editor -->
+      <div class="card" id="adminPanelBox" style="display:none;">
+        <div class="clearfix" style="margin-bottom:12px;">
+          <h2 style="float:left;text-align:left;font-size:22px;margin:0;">Weekly Hours Override</h2>
+          <button type="button" class="btn btn-outline" style="float:right;padding:6px 14px;font-size:12px;" onclick="adminLogout();">Log Out</button>
+        </div>
+        <p style="color:#666B60;font-size:14px;margin-top:0;">
+          Decide what time Lumicha opens and closes for each day, mark a day closed, or add a holiday note.
+        </p>
+        <form onsubmit="return saveAdminHours(event);">
+          <div id="adminDaysContainer"></div>
+          <div style="margin-top:16px;">
+            <button type="submit" class="btn btn-primary">Save Hours</button>
+            <button type="button" class="btn btn-outline" onclick="resetAdminHours();">Reset to Default</button>
+            <a class="btn btn-outline" href="hours.html">Preview Store Hours</a>
+          </div>
+          <div id="adminStatus" class="status-msg"></div>
+        </form>
+        <p class="admin-note">Changes are saved in this browser using <code>localStorage</code> (with cookie fallback for older browsers). Since there is no backend server, updates are local to this device.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Lumicha Cafe &bull; Ground Zero, Lilod Madaya, MC &bull; 0928 279 3633
+  </footer>
+
+  <script type="text/javascript" src="script.js"></script>
+</body>
+</html>

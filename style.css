@@ -350,3 +350,94 @@ h2 {
     white-space: normal;
   }
 }
+
+/* Image Logo Override (IE 5.0-11 Compatible) */
+.logo-badge {
+  padding-top: 0;
+  overflow: hidden;
+}
+.logo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  border-radius: 50%;
+}
+
+/* Admin Portal & API Holiday Styles (IE 5.0-11 Compatible) */
+.admin-note {
+  font-size: 12px;
+  color: #666B60;
+  margin-top: 6px;
+}
+.badge-islamic {
+  background-color: #E2F0E8;
+  color: #124E2A;
+}
+.badge-closed {
+  background-color: #F4D7D7;
+  color: #8A1F1F;
+}
+.admin-row {
+  padding: 12px 0;
+  border-bottom: 1px solid #E6DACB;
+}
+.admin-row-last {
+  border-bottom: 0;
+}
+.admin-label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  color: #124E2A;
+  margin-bottom: 6px;
+}
+.admin-grid-cell {
+  float: left;
+  width: 25%;
+  padding-right: 8px;
+}
+.admin-grid-cell-wide {
+  float: left;
+  width: 50%;
+  padding-right: 8px;
+}
+.api-status {
+  font-size: 12px;
+  color: #666B60;
+  text-align: center;
+  margin-top: 10px;
+}
+.hijri-line {
+  display: block;
+  font-size: 11px;
+  color: #5F7A2E;
+  margin-top: 2px;
+}
+.status-msg {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background-color: #EEF3E6;
+  color: #124E2A;
+  font-weight: bold;
+  font-size: 13px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  border-radius: 8px;
+}
+.status-err {
+  background-color: #F4D7D7;
+  color: #8A1F1F;
+}
+@media screen and (max-width: 720px) {
+  .admin-grid-cell,
+  .admin-grid-cell-wide {
+    float: none;
+    width: 100%;
+    padding-right: 0;
+    margin-bottom: 8px;
+  }
+}

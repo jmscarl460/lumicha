@@ -5,16 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lumicha Cafe - Open for Collab</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&
+  <link rel="icon" href="images/logo.png" type="image/png" />
+  <meta property="og:title" content="Lumicha Cafe — Open for Collab" />
+  <meta property="og:description" content="Pop-ups, events, creators, and local brands — send us an inquiry." />
+  <meta property="og:image" content="images/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css" />
   <link rel="stylesheet" type="text/css" href="style.css" />
   <!--[if lt IE 9]>
   <script type="text/javascript">
-    document.createElement("header");
-    document.createElement("nav");
-    document.createElement("main");
-    document.createElement("section");
-    document.createElement("article");
-    document.createElement("footer");
+    document.createElement("header"); document.createElement("nav"); document.createElement("main");
+    document.createElement("section"); document.createElement("footer");
   </script>
   <![endif]-->
 </head>
@@ -41,33 +41,33 @@
       <div class="grid-row clearfix">
         <div class="grid-col-2">
           <div class="card">
-            <h2 style="text-align:left; font-size:22px;">Send an Inquiry</h2>
-            <form id="collabForm" action="#" method="post" onsubmit="return submitCollab(event);">
+            <h2 style="text-align:left;font-size:20px;">Send an Inquiry</h2>
+            <form id="collabForm" onsubmit="return submitCollab(event);">
               <div class="form-group">
-                <input type="text" class="form-input" name="name" placeholder="Your name or brand" />
+                <input type="text" name="name" class="form-input" placeholder="Your name or brand" required />
               </div>
               <div class="form-group">
-                <input type="text" class="form-input" name="contact" placeholder="Phone or social handle" />
+                <input type="text" name="contact" class="form-input" placeholder="Phone or social handle" required />
               </div>
               <div class="form-group">
-                <textarea class="form-input" name="message" rows="4" placeholder="Tell us about the collab idea..."></textarea>
+                <textarea name="message" class="form-input" rows="4" placeholder="Tell us about the collab idea..." required></textarea>
               </div>
               <button type="submit" class="btn btn-primary">Send Inquiry</button>
-              <div id="collabStatus">Thanks! You can also text or call 0928 279 3633 directly.</div>
+              <div id="collabStatus" class="status-msg" style="display:none;">Thanks! You can also text or call 0928 279 3633 directly.</div>
             </form>
           </div>
         </div>
 
         <div class="grid-col-2">
           <div class="card">
-            <h2 style="text-align:left; font-size:22px;">Direct Contact</h2>
-            <p style="color:#666B60;">Reach out directly for orders, pop-up bookings, and partnerships:</p>
-            <p><strong>Phone:</strong> 0928 279 3633</p>
-            <p><strong>Location:</strong> Ground Zero, Lilod Madaya, MC</p>
-            <p style="margin-top:14px;">
+            <h2 style="text-align:left;font-size:20px;">Direct Contact</h2>
+            <p style="color:#666B60;font-size:14px;">Reach out directly for orders, pop-up bookings, and partnerships:</p>
+            <p style="margin:12px 0;"><strong>Phone:</strong> 0928 279 3633</p>
+            <p style="margin:12px 0;"><strong>Location:</strong> Ground Zero, Lilod Madaya, MC</p>
+            <div style="margin-top:16px;">
               <a class="btn btn-primary" href="tel:09282793633">Call Now</a>
               <button type="button" class="btn btn-outline" id="copyBtn" onclick="copyNumber();">Copy Number</button>
-            </p>
+            </div>
           </div>
         </div>
       </div>
